@@ -296,3 +296,6 @@ $$;
 
 revoke all on function public.reservation_availability(date) from public;
 grant execute on function public.reservation_availability(date) to anon, authenticated;
+
+-- La funcion de trigger no se expone por la API (/rest/v1/rpc). El trigger sigue funcionando sin este permiso.
+revoke execute on function public.reservations_enforce_rules() from public, anon, authenticated;

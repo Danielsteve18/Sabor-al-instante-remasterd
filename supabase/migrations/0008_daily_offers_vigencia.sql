@@ -1,4 +1,4 @@
--- 0007_daily_offers_vigencia.sql · SAB-28 · Ofertas visibles solo en su día
+-- 0008_daily_offers_vigencia.sql · SAB-28 · Ofertas visibles solo en su día
 -- El público ve solo ofertas activas de HOY (hora de Colombia); el admin ve todas.
 -- Se eliminan políticas sobrantes del repo anterior: una de lectura con "true"
 -- dejaba ver ofertas vencidas e inactivas (las políticas SELECT se combinan con OR).

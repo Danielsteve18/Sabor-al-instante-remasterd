@@ -110,3 +110,15 @@ export type CatalogDish = Pick<
 >;
 
 export type CatalogCategoryWithDishes = CatalogCategory & { dishes: CatalogDish[] };
+
+// ---- Ofertas diarias públicas (lib/queries/offers.ts) ----
+export type CatalogOfferDish = CatalogDish & {
+  categories: { name: string; slug: string } | null;
+};
+
+export type CatalogOffer = {
+  id: number;
+  offer_price: number;
+  note: string | null;
+  dish: CatalogOfferDish;
+};

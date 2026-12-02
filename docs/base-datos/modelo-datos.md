@@ -175,6 +175,13 @@ Reservas de mesa, de usuarios registrados o invitados.
 Consistencia: `reservations_owner_chk` exige `user_id` o, si es invitado, `guest_name` y `guest_phone`.
 Índices: `reservations_slot_idx` sobre `(reserved_date, reserved_time)` ignorando canceladas, y `reservations_user_idx` sobre `user_id`.
 
+Reglas agregadas en `0007_reservas.sql` (SAB-30). El detalle está en [reservas.md](reservas.md):
+
+- `reservations_people_options_chk`: `people` solo puede ser 1, 2, 5, 10, 15 o 20.
+- `reservations_guest_fields_chk`: el invitado deja un nombre de 3 o más caracteres y un teléfono de 7 a 15 dígitos.
+- Índices únicos `reservations_user_slot_uniq` y `reservations_guest_slot_uniq`: no hay dos reservas activas del mismo usuario (o del mismo teléfono de invitado) en la misma fecha y hora.
+- Trigger `reservations_enforce_rules`: valida fecha, horario, cupo por franja y cambios de estado.
+
 ### contact_messages
 Mensajes del formulario de contacto.
 
@@ -231,6 +238,26 @@ Horario de atención semanal.
 | closed | boolean | no nulo, default `false` |
 
 Consistencia: `schedule_hours_chk` exige `open_time` y `close_time` cuando `closed` es `false`.
+`schedule_order_chk` (0007) exige que `close_time` sea mayor que `open_time` en los días abiertos.
+
+### reservation_settings
+Configuración de reservas, con una sola fila. Origen: `0007_reservas.sql`.
+
+| Columna | Tipo | Restricciones |
+|---|---|---|
+| id | boolean | PK, default `true`, check `id` (una sola fila) |
+| max_people_per_slot | int | no nulo, default 40, check `> 0` |
+| slot_minutes | int | no nulo, default 30, check `(15, 30, 60)` |
+| last_slot_before_close_minutes | int | no nulo, default 60, check `>= 0` |
+| max_days_ahead | int | no nulo, default 60, check `> 0` |
+| timezone | text | no nulo, default `'America/Bogota'` |
+| updated_at | timestamptz | no nulo, default `now()` |
+
+## Funciones
+
+| Función | Uso |
+|---|---|
+| `reservation_availability(p_date date)` | Franjas válidas de un día con personas reservadas, cupo y lugares libres. Pública. |
 
 ## Vista
 

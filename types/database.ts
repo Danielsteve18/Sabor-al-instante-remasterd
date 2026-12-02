@@ -1,4 +1,4 @@
-// Tipos de la base de datos (supabase/migrations/0001_init.sql y 0003_roles.sql).
+// Tipos de la base de datos (supabase/migrations/0001_init.sql, 0003_roles.sql y 0007_reservas.sql).
 // Regenerables con: supabase gen types typescript --project-id <id>
 
 export type Role = "cliente" | "staff" | "admin";
@@ -99,6 +99,25 @@ export type ReservationSlotUsage = {
   reserved_time: string;
   reservations_count: number;
   people_total: number;
+};
+
+// ---- Reservas (supabase/migrations/0007_reservas.sql) ----
+export type ReservationSettings = {
+  id: true;
+  max_people_per_slot: number;
+  slot_minutes: number;
+  last_slot_before_close_minutes: number;
+  max_days_ahead: number;
+  timezone: string;
+  updated_at: string;
+};
+
+/** Fila de reservation_availability(p_date). */
+export type ReservationAvailability = {
+  slot_time: string;
+  people_booked: number;
+  capacity: number;
+  remaining: number;
 };
 
 // ---- Respuestas del catálogo público (lib/queries/catalog.ts) ----

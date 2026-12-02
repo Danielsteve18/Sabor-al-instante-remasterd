@@ -1,15 +1,27 @@
-export default function HomePage() {
+import type { Metadata } from "next";
+import { Suspense } from "react";
+
+import { Categories, CategoriesSkeleton } from "@/components/sections/home/categories";
+import { DailyOffers, OffersSkeleton } from "@/components/sections/home/daily-offers";
+import { Ingredients } from "@/components/sections/home/ingredients";
+
+export const metadata: Metadata = {
+  title: "Sabor al Instante | Restaurante",
+  description:
+    "Sabor al Instante: ingredientes frescos, ofertas diarias y reservas en línea.",
+};
+
+export default function Home() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center gap-4 px-6">
-      <p className="text-sm font-medium tracking-wide text-brand-olive uppercase">
-        Sabor al Instante
-      </p>
-      <h1 className="text-4xl font-semibold tracking-tight">
-        Menú, ofertas y reservas en un solo lugar
-      </h1>
-      <p className="text-muted-foreground">
-        La base ejecutable del proyecto ya está instalada.
-      </p>
+    <main className="bg-brand-night">
+      {/* Cada sección con datos hace su propia consulta y se transmite con su esqueleto. */}
+      <Suspense fallback={<CategoriesSkeleton />}>
+        <Categories />
+      </Suspense>
+      <Suspense fallback={<OffersSkeleton />}>
+        <DailyOffers />
+      </Suspense>
+      <Ingredients />
     </main>
   );
 }

@@ -131,6 +131,59 @@ Prueba manual en Supabase, con dos pestañas del SQL Editor:
    update public.reservation_settings set max_people_per_slot = 40 where id;
    ```
 
+## Validación en el servidor (SAB-31)
+
+Antes de escribir, el backend valida con `lib/reservations/validate.ts`. Así el usuario recibe un mensaje claro por campo, y el trigger queda como última defensa.
+
+| Archivo | Contenido | Se importa desde |
+|---|---|---|
+| `lib/reservations/rules.ts` | Reglas puras, mensajes y traducción de errores de la base | Servidor y navegador |
+| `lib/reservations/validate.ts` | `validarReserva()`: lee horario, configuración y cupo de Supabase y aplica las reglas | Solo servidor |
+
+La misma función sirve para invitado y para usuario con sesión. Con sesión, la reserva queda a nombre del usuario y no pide nombre ni teléfono. Sin sesión, los exige.
+
+Campos del formulario (atributo `name`):
+
+| Campo | Formato | Ejemplo |
+|---|---|---|
+| `fecha` | `YYYY-MM-DD` | `2026-12-07` |
+| `hora` | `HH:MM` | `19:30` |
+| `personas` | 1, 2, 5, 10, 15 o 20 | `5` |
+| `nombre` | Solo invitado. 3 a 80 letras | `Ana Pérez` |
+| `telefono` | Solo invitado. 7 a 15 dígitos | `300 123 4567` |
+
+Uso en la Server Action de crear reserva (SAB-32):
+
+```ts
+"use server";
+import { createClient } from "@/lib/supabase/server";
+import {
+  leerFormulario, validarReserva, traducirErrorReserva, valoresDe,
+  aEstadoFormulario, type ReservaFormState,
+} from "@/lib/reservations/validate";
+
+export async function crearReserva(_prev: ReservaFormState, formData: FormData): Promise<ReservaFormState> {
+  const crudo = leerFormulario(formData);
+  const resultado = await validarReserva(crudo);
+  if (!resultado.ok) return aEstadoFormulario(resultado);
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("reservations").insert(resultado.data);
+  if (error) return aEstadoFormulario(traducirErrorReserva(error, valoresDe(crudo)));
+
+  return { ok: true };
+}
+```
+
+En el formulario (SAB-34), `state.fieldErrors.fecha`, `.hora`, `.personas`, `.nombre` y `.telefono` traen el mensaje de cada campo. `state.error` trae un mensaje general y `state.values` los valores para volver a llenar el formulario. Si el formulario quiere validar mientras el usuario escribe, importa `validarCampos` desde `rules.ts`, nunca desde `validate.ts`.
+
+Ejemplos de mensajes:
+
+- "Los domingos el restaurante está cerrado. Elige otro día."
+- "Los lunes recibimos reservas de 12:00 a 21:00, cada 30 minutos."
+- "A las 19:00 solo quedan 3 lugares. Horas con cupo ese día: 17:30, 18:00, 20:00."
+- "Ya tienes una reserva activa en esa fecha y hora."
+
 ## Pendiente para otras issues
 
 - Las políticas RLS de 0002 solo dejan insertar a usuarios autenticados. La reserva de invitado (RF-10) la resuelve SAB-32.

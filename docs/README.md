@@ -16,6 +16,7 @@ Toda la documentación del proyecto vive en `docs/`, organizada por área.
 | `docs/qa/smoke-test.md` | Checklist de smoke test ejecutado al cierre de S2 (SAB-13) |
 | `docs/qa/auth.md` | Casos y evidencia del flujo auth (SAB-19) |
 | `docs/qa/s2.md` | Verificación post-merge y defectos del sprint S2 (SAB-24) |
+| `docs/documentacion/costos.md` | Cálculo de costos de desarrollo: horas por rol, infraestructura y escenarios (SAB-51) |
 
 ## Convenciones
 
@@ -34,3 +35,4 @@ Toda la documentación del proyecto vive en `docs/`, organizada por área.
 | `docs/base-datos/` | Modelo de datos, migraciones y políticas |
 | `docs/diseno/` | Identidad visual y tokens |
 | `docs/qa/` | Evidencia de QA: smoke test, flujo auth y cierre semanal |
+| `docs/documentacion/` | Documentos académicos de la sustentación: costos y guías |

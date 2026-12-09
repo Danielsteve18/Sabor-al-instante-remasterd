@@ -1,4 +1,4 @@
--- 0010_testimonios_orden.sql
+-- 0011_testimonios_orden.sql
 -- SAB-42: orden configurable de testimonios.
 -- El estado publicado/oculto ya existe como `approved`; solo falta el orden.
 -- Ya aplicada en Supabase (en su historial figura como `0008_testimonios_orden`): no volver a ejecutarla.

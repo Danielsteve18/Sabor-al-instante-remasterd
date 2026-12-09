@@ -45,3 +45,18 @@ Las funciones son `security definer` con `search_path` vacío, para que las pol�
 | cliente | `cliente` | error 42501 | sin efecto (RLS) |
 | staff | `staff` | error 42501 | sin efecto (RLS) |
 | admin | `admin` | permitido | permitido |
+
+## Testimonios (SAB-42)
+- Migración `0011_testimonios_orden.sql`: agrega `testimonials.sort_order` (entero, menor primero) y su índice. `approved` es el estado: `true` = publicado, `false` = oculto.
+- Lectura pública: solo `approved = true` (política existente). Escritura: solo admin (`is_admin()`).
+- API del panel, protegida con `adminApi()` (401 sin sesión, 403 sin rol admin) y, además, por RLS:
+
+| Método y ruta | Uso |
+| -- | -- |
+| `GET /api/admin/testimonios[?estado=publicado\|oculto]` | Lista en el orden configurado |
+| `POST /api/admin/testimonios` | Crea `{ author_name, content, rating?, approved?, sort_order? }`; sin `sort_order` queda al final |
+| `GET /api/admin/testimonios/:id` | Detalle |
+| `PATCH /api/admin/testimonios/:id` | Cambios parciales; publicar = `{ "approved": true }`, ocultar = `{ "approved": false }` |
+| `DELETE /api/admin/testimonios/:id` | Elimina (204) |
+
+- Consulta pública para la home: `getPublishedTestimonials()` en `lib/queries/testimonials.ts`.

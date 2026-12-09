@@ -69,7 +69,10 @@ export type Testimonial = {
   author_name: string;
   content: string;
   rating: number;
+  /** true = publicado, false = oculto. */
   approved: boolean;
+  /** Orden de aparición en el sitio (menor primero). Migración 0010. */
+  sort_order: number;
   created_at: string;
 };
 

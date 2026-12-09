@@ -1,22 +1,37 @@
 import { createClient } from "@/lib/supabase/server";
 import type { Testimonial } from "@/types/database";
 
-export type PublicTestimonial = Pick<Testimonial, "id" | "author_name" | "content" | "rating">;
+export type PublicTestimonial = Pick<
+  Testimonial,
+  "id" | "author_name" | "content" | "rating" | "sort_order"
+>;
 
 /**
- * Testimonios aprobados, los más recientes primero. Funciona sin sesión (rol anon).
+ * Testimonios publicados (`approved = true`) en el orden que fijó el admin
+ * (SAB-42). Funciona sin sesión (rol anon).
  * La política RLS también deja ver los propios y todos al admin, así que
- * `approved = true` se filtra aquí para que la home solo muestre los aprobados.
+ * `approved = true` se filtra aquí para mostrar solo los publicados.
  */
-export async function getApprovedTestimonials(limit = 6): Promise<PublicTestimonial[]> {
+export async function getPublishedTestimonials(limit?: number): Promise<PublicTestimonial[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
+  let consulta = supabase
     .from("testimonials")
-    .select("id, author_name, content, rating")
+    .select("id, author_name, content, rating, sort_order")
     .eq("approved", true)
-    .order("created_at", { ascending: false })
-    .limit(limit);
+    .order("sort_order", { ascending: true })
+    .order("id", { ascending: true });
 
+  if (limit) consulta = consulta.limit(limit);
+
+  const { data, error } = await consulta;
   if (error) throw new Error(`No se pudieron leer los testimonios: ${error.message}`);
   return (data ?? []) as PublicTestimonial[];
+}
+
+/**
+ * Lo que usa la home (SAB-40). Ahora respeta el orden del admin en vez de
+ * mostrar los más recientes primero.
+ */
+export function getApprovedTestimonials(limit = 6): Promise<PublicTestimonial[]> {
+  return getPublishedTestimonials(limit);
 }

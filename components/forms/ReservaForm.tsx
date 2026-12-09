@@ -15,6 +15,14 @@ import type { ScheduleDay } from "@/types/database";
 import type { ReservaAction, ReservaState } from "@/types/reservas";
 import { FloatingMessage } from "@/components/forms/FloatingMessage";
 import {
+  CONFIG_POR_DEFECTO,
+  MAX_DIGITOS_TELEFONO,
+  MIN_DIGITOS_TELEFONO,
+  MIN_NOMBRE,
+  sumarDias,
+  type ConfigReservas,
+} from "@/lib/reservations/rules";
+import {
   PERSONAS_OPCIONES,
   diaSemana,
   fechaMinima,
@@ -23,17 +31,20 @@ import {
 } from "@/lib/reservas";
 
 type ReservaFormProps = {
-  /** Server Action que guarda la reserva (`crearReserva`, ELE-30). */
+  /** Server Action que guarda la reserva (`crearReserva`). */
   action: ReservaAction;
-  /** Horario de la tabla `schedule`. Si no se pasa, se usa el del sitio original. */
-  horarios?: ScheduleDay[];
+  /** Horario de la tabla `schedule` (lo lee la página en el servidor). */
+  horarios: ScheduleDay[];
+  /** Ajustes de `reservation_settings`: franjas, anticipación máxima. */
+  config?: ConfigReservas;
+  /** Con sesión no se piden nombre ni teléfono: la reserva queda a nombre del usuario. */
+  conSesion?: boolean;
   /** Se llama cuando la reserva se guardó (por ejemplo, para cerrar un modal). */
   onDone?: () => void;
 };
 
 type Valores = {
   nombre: string;
-  email: string;
   telefono: string;
   fecha: string;
   hora: string;
@@ -45,21 +56,25 @@ type Aviso = { id: number; type: "error" | "success"; message: string };
 
 const VACIO: Valores = {
   nombre: "",
-  email: "",
   telefono: "",
   fecha: "",
   hora: "",
   personas: "",
 };
-const ORDEN: Campo[] = ["nombre", "email", "telefono", "fecha", "hora", "personas"];
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const ORDEN: Campo[] = ["nombre", "telefono", "fecha", "hora", "personas"];
 const noSuscribir = () => () => {};
 
-function validar(v: Valores): Errores {
+function validar(v: Valores, conSesion: boolean): Errores {
   const e: Errores = {};
-  if (v.nombre.trim().length < 2) e.nombre = "Escribe tu nombre completo.";
-  if (!EMAIL.test(v.email.trim())) e.email = "Escribe un correo válido, por ejemplo nombre@correo.com.";
-  if (v.telefono.replace(/\D/g, "").length < 7) e.telefono = "Escribe un teléfono válido.";
+  if (!conSesion) {
+    if (v.nombre.trim().length < MIN_NOMBRE) {
+      e.nombre = `Escribe tu nombre (mínimo ${MIN_NOMBRE} caracteres).`;
+    }
+    const digitos = v.telefono.replace(/\D/g, "").length;
+    if (digitos < MIN_DIGITOS_TELEFONO || digitos > MAX_DIGITOS_TELEFONO) {
+      e.telefono = `El teléfono debe tener entre ${MIN_DIGITOS_TELEFONO} y ${MAX_DIGITOS_TELEFONO} dígitos.`;
+    }
+  }
   if (!v.fecha) e.fecha = "Debes seleccionar una fecha válida.";
   if (!v.hora) e.hora = "Selecciona una hora dentro del horario permitido.";
   if (!v.personas) e.personas = "Selecciona el número de personas.";
@@ -103,13 +118,20 @@ function Etiqueta({
 /**
  * Formulario de reserva reutilizable (página /reservar, bloque del home, admin).
  *
- * - Fecha: no permite días pasados ni días cerrados (domingo).
- * - Hora: se genera según el día elegido y su horario.
+ * - Fecha: no permite días pasados, días cerrados (domingo) ni más allá de la anticipación máxima.
+ * - Hora: solo las franjas que acepta el servidor para ese día (`franjasDelHorario`).
  * - Personas: 1, 2, 5, 10, 15 y 20.
- * - Mensajes de éxito y error flotantes, como en el sitio original.
+ * - Con sesión no pide nombre ni teléfono.
+ * - Los errores por campo que devuelve el servidor (`fieldErrors`) se muestran bajo cada campo.
  * - La validación final la hace el servidor (`action`).
  */
-export function ReservaForm({ action, horarios, onDone }: ReservaFormProps) {
+export function ReservaForm({
+  action,
+  horarios,
+  config = CONFIG_POR_DEFECTO,
+  conSesion = false,
+  onDone,
+}: ReservaFormProps) {
   const [state, formAction, pending] = useActionState<ReservaState, FormData>(
     action,
     null,
@@ -124,14 +146,18 @@ export function ReservaForm({ action, horarios, onDone }: ReservaFormProps) {
   // Fecha mínima = hoy. En el servidor es "" y en el navegador la fecha local,
   // así no hay diferencias entre ambos al hidratar.
   const hoy = useSyncExternalStore(noSuscribir, fechaMinima, () => "");
+  const limite = hoy ? sumarDias(hoy, config.max_days_ahead) : "";
 
-  // Llegó un resultado nuevo del servidor: si fue éxito, se limpia el formulario.
+  // Llegó un resultado nuevo del servidor: si fue éxito se limpia el formulario;
+  // si no, los errores por campo se muestran bajo cada campo.
   if (state !== estadoPrevio) {
     setEstadoPrevio(state);
     setVersion((v) => v + 1);
     if (state?.ok) {
       setValores(VACIO);
       setErrores({});
+    } else {
+      setErrores(state?.fieldErrors ?? {});
     }
   }
 
@@ -140,10 +166,11 @@ export function ReservaForm({ action, horarios, onDone }: ReservaFormProps) {
     if (state?.ok) terminar();
   }, [state]);
 
+  const mensajeError = state?.error ?? Object.values(state?.fieldErrors ?? {})[0];
   const avisoServidor: Aviso | null =
     state && state !== descartado
-      ? state.error
-        ? { id: version, type: "error", message: state.error }
+      ? mensajeError
+        ? { id: version, type: "error", message: mensajeError }
         : state.ok
           ? {
               id: version,
@@ -165,7 +192,7 @@ export function ReservaForm({ action, horarios, onDone }: ReservaFormProps) {
   }
 
   const horas = valores.fecha
-    ? horasDelDia(diaSemana(valores.fecha), horarios)
+    ? horasDelDia(diaSemana(valores.fecha), horarios, config)
     : [];
 
   function cambiar(campo: Campo) {
@@ -187,13 +214,21 @@ export function ReservaForm({ action, horarios, onDone }: ReservaFormProps) {
       return limpiar();
     }
 
+    if (limite && fecha > limite) {
+      avisar(
+        "error",
+        `Recibimos reservas con hasta ${config.max_days_ahead} días de anticipación.`,
+      );
+      return limpiar();
+    }
+
     const dia = diaSemana(fecha);
-    if (horasDelDia(dia, horarios).length === 0) {
+    if (horasDelDia(dia, horarios, config).length === 0) {
       avisar("error", mensajeDiaCerrado(dia));
       return limpiar();
     }
 
-    // Día válido: se guardan la fecha y se reinicia la hora (cambian las opciones)
+    // Día válido: se guarda la fecha y se reinicia la hora (cambian las opciones)
     setValores((v) => ({ ...v, fecha, hora: "" }));
     setErrores((er) => ({ ...er, fecha: undefined, hora: undefined }));
   }
@@ -204,7 +239,7 @@ export function ReservaForm({ action, horarios, onDone }: ReservaFormProps) {
     // pierde lo que ya eligió.
     e.preventDefault();
 
-    const errs = validar(valores);
+    const errs = validar(valores, conSesion);
     const primero = ORDEN.find((c) => errs[c]);
     if (primero) {
       setErrores(errs);
@@ -228,51 +263,42 @@ export function ReservaForm({ action, horarios, onDone }: ReservaFormProps) {
         aria-busy={pending}
         className="grid gap-5"
       >
-        <Etiqueta id="nombre" label="Nombre completo" error={errores.nombre}>
-          <input
-            id="nombre"
-            name="nombre"
-            type="text"
-            autoComplete="name"
-            placeholder="Tu nombre y apellido"
-            value={valores.nombre}
-            onChange={cambiar("nombre")}
-            aria-invalid={!!errores.nombre}
-            aria-describedby={descrito("nombre")}
-            className={claseControl(errores.nombre)}
-          />
-        </Etiqueta>
-
-        <div className="grid gap-5 @[30rem]:grid-cols-2">
-          <Etiqueta id="email" label="Correo electrónico" error={errores.email}>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder="ejemplo@gmail.com"
-              value={valores.email}
-              onChange={cambiar("email")}
-              aria-invalid={!!errores.email}
-              aria-describedby={descrito("email")}
-              className={claseControl(errores.email)}
-            />
-          </Etiqueta>
-          <Etiqueta id="telefono" label="Teléfono" error={errores.telefono}>
-            <input
-              id="telefono"
-              name="telefono"
-              type="tel"
-              autoComplete="tel"
-              placeholder="+57 310 000 0000"
-              value={valores.telefono}
-              onChange={cambiar("telefono")}
-              aria-invalid={!!errores.telefono}
-              aria-describedby={descrito("telefono")}
-              className={claseControl(errores.telefono)}
-            />
-          </Etiqueta>
-        </div>
+        {conSesion ? (
+          <p className="text-sm text-brand-gray">
+            Con tu sesión iniciada, la reserva queda a tu nombre. No necesitas escribir tus datos.
+          </p>
+        ) : (
+          <div className="grid gap-5 @[30rem]:grid-cols-2">
+            <Etiqueta id="nombre" label="Nombre completo" error={errores.nombre}>
+              <input
+                id="nombre"
+                name="nombre"
+                type="text"
+                autoComplete="name"
+                placeholder="Tu nombre y apellido"
+                value={valores.nombre}
+                onChange={cambiar("nombre")}
+                aria-invalid={!!errores.nombre}
+                aria-describedby={descrito("nombre")}
+                className={claseControl(errores.nombre)}
+              />
+            </Etiqueta>
+            <Etiqueta id="telefono" label="Teléfono" error={errores.telefono}>
+              <input
+                id="telefono"
+                name="telefono"
+                type="tel"
+                autoComplete="tel"
+                placeholder="+57 310 000 0000"
+                value={valores.telefono}
+                onChange={cambiar("telefono")}
+                aria-invalid={!!errores.telefono}
+                aria-describedby={descrito("telefono")}
+                className={claseControl(errores.telefono)}
+              />
+            </Etiqueta>
+          </div>
+        )}
 
         <div className="grid gap-5 @[32rem]:grid-cols-3">
           <Etiqueta id="fecha" label="Fecha" error={errores.fecha}>
@@ -281,6 +307,7 @@ export function ReservaForm({ action, horarios, onDone }: ReservaFormProps) {
               name="fecha"
               type="date"
               min={hoy || undefined}
+              max={limite || undefined}
               value={valores.fecha}
               onChange={cambiarFecha}
               aria-invalid={!!errores.fecha}

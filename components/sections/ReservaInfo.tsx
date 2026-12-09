@@ -1,3 +1,4 @@
+import type { ScheduleDay } from "@/types/database";
 import { resumenHorario } from "@/lib/reservas";
 
 const recomendaciones = [
@@ -7,12 +8,12 @@ const recomendaciones = [
 ];
 
 /** Columna informativa de /reservar: horarios, contacto y recomendaciones. */
-export function ReservaInfo() {
+export function ReservaInfo( { horarios }: { horarios?: ScheduleDay[] } ) {
   return (
     <div className="text-brand-gray">
       <h3 className="mb-2 text-lg font-bold text-brand-olive">Horarios de atención</h3>
       <div className="space-y-1">
-        {resumenHorario().map((linea) => (
+        {resumenHorario(horarios).map((linea) => (
           <p key={linea}>{linea}</p>
         ))}
       </div>

@@ -1,7 +1,20 @@
 import type { ScheduleDay } from "@/types/database";
+import {
+  CONFIG_POR_DEFECTO,
+  OPCIONES_PERSONAS,
+  franjasDelHorario,
+  type ConfigReservas,
+} from "@/lib/reservations/rules";
+
+/**
+ * Ayudas de presentación del formulario de reserva.
+ * Las FRANJAS válidas no se calculan aquí: salen de `franjasDelHorario` (SAB-31),
+ * la misma función que usa el servidor, para que el selector ofrezca exactamente
+ * lo que el backend acepta (12:00 a 21:00 cada 30 min con el horario actual).
+ */
 
 /** Opciones de "N.° de personas" del negocio (RF-08). */
-export const PERSONAS_OPCIONES = [1, 2, 5, 10, 15, 20] as const;
+export const PERSONAS_OPCIONES = OPCIONES_PERSONAS;
 
 const DIAS = [
   "domingo",
@@ -12,24 +25,6 @@ const DIAS = [
   "viernes",
   "sábado",
 ] as const;
-
-type Franja = { abre: number; cierra: number };
-
-/**
- * Horario por defecto (el de `lista.js` del sitio original).
- * `abre` y `cierra` son horas enteras; `cierra` es la última hora reservable.
- * `null` = cerrado. Cuando haya una consulta de la tabla `schedule`, se pasa
- * a las funciones como `horarios` y estos valores dejan de usarse.
- */
-const HORARIO_POR_DEFECTO: Record<number, Franja | null> = {
-  0: null, // domingo
-  1: { abre: 10, cierra: 21 },
-  2: { abre: 10, cierra: 21 },
-  3: { abre: 10, cierra: 21 },
-  4: { abre: 10, cierra: 21 },
-  5: { abre: 9, cierra: 22 },
-  6: { abre: 9, cierra: 22 },
-};
 
 export type OpcionHora = { valor: string; etiqueta: string };
 
@@ -47,58 +42,77 @@ export function diaSemana(fecha: string): number {
   return new Date(anio, mes - 1, dia).getDay();
 }
 
-/** "10" → "10:00 AM", "13" → "1:00 PM". */
-export function formatoHora12(hora: number): string {
-  const sufijo = hora >= 12 ? "PM" : "AM";
-  const h12 = hora % 12 === 0 ? 12 : hora % 12;
-  return `${h12}:00 ${sufijo}`;
-}
-
-/** Franja (abre/cierra) de un día, usando `horarios` si se entrega o el valor por defecto. */
-function franjaDelDia(dia: number, horarios?: ScheduleDay[]): Franja | null {
-  if (horarios && horarios.length > 0) {
-    const registro = horarios.find((h) => h.day_of_week === dia);
-    if (!registro || registro.closed || !registro.open_time || !registro.close_time) {
-      return null;
-    }
-    return {
-      abre: parseInt(registro.open_time.slice(0, 2), 10),
-      cierra: parseInt(registro.close_time.slice(0, 2), 10),
-    };
-  }
-  return HORARIO_POR_DEFECTO[dia] ?? null;
+/** "12:00" → "12:00 PM", "13:30" → "1:30 PM", "21:00:00" → "9:00 PM". */
+export function formatoHora12(hora: string): string {
+  const [h, m] = hora.split(":").map(Number);
+  const sufijo = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${dos(m)} ${sufijo}`;
 }
 
 /**
- * Horas reservables de un día, una por hora, de apertura a cierre.
- * Lista vacía = el restaurante está cerrado ese día.
- * `valor` va al servidor (`HH:00`); `etiqueta` es lo que ve la persona.
+ * Horas reservables de un día según la tabla `schedule`.
+ * Lista vacía = el restaurante está cerrado ese día (o no hay horario cargado).
+ * `valor` va al servidor (`HH:MM`); `etiqueta` es lo que ve la persona.
  */
-export function horasDelDia(dia: number, horarios?: ScheduleDay[]): OpcionHora[] {
-  const franja = franjaDelDia(dia, horarios);
-  if (!franja) return [];
-  const horas: OpcionHora[] = [];
-  for (let h = franja.abre; h <= franja.cierra; h++) {
-    horas.push({ valor: `${dos(h)}:00`, etiqueta: formatoHora12(h) });
-  }
-  return horas;
+export function horasDelDia(
+  dia: number,
+  horarios: ScheduleDay[],
+  config: ConfigReservas = CONFIG_POR_DEFECTO,
+): OpcionHora[] {
+  const registro = horarios.find((h) => h.day_of_week === dia) ?? null;
+  return franjasDelHorario(registro, config).map((valor) => ({
+    valor,
+    etiqueta: formatoHora12(valor),
+  }));
 }
 
 /** Mensaje cuando se elige un día cerrado: "…cerrado los domingos." */
 export function mensajeDiaCerrado(dia: number): string {
-  return `El restaurante está cerrado los ${DIAS[dia]}s.`;
+  const nombre = DIAS[dia];
+  const plural = nombre.endsWith("s") ? nombre : `${nombre}s`;
+  return `El restaurante está cerrado los ${plural}.`;
+}
+
+/** Horario de la migración 0007. Solo se usa si no se entrega el de la base. */
+const HORARIO_BASE: ScheduleDay[] = [0, 1, 2, 3, 4, 5, 6].map((d) => ({
+  id: d,
+  day_of_week: d,
+  open_time: d === 0 ? null : "12:00",
+  close_time: d === 0 ? null : "22:00",
+  closed: d === 0,
+}));
+
+const capitalizar = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);
+
+function etiquetaDias(dias: number[]): string {
+  if (dias.length === 1) {
+    const nombre = DIAS[dias[0]];
+    return capitalizar(nombre.endsWith("s") ? nombre : `${nombre}s`);
+  }
+  const primero = capitalizar(DIAS[dias[0]]);
+  const ultimo = capitalizar(DIAS[dias[dias.length - 1]]);
+  return dias.length === 2 ? `${primero} y ${ultimo}` : `${primero} a ${ultimo}`;
 }
 
 /**
- * Líneas de "Horarios de atención" a partir del mismo horario que usa el
- * selector de hora, para que lo que se lee y lo que se puede elegir coincidan.
+ * Líneas de "Horarios de atención" a partir de `schedule`, agrupando días seguidos
+ * con el mismo horario (ej. "Lunes a Sábado: 12:00 PM - 10:00 PM", "Domingos: Cerrado").
  */
-export function resumenHorario(): string[] {
-  const lunJue = HORARIO_POR_DEFECTO[1]!;
-  const vieSab = HORARIO_POR_DEFECTO[5]!;
-  return [
-    `Lunes a Jueves: ${formatoHora12(lunJue.abre)} - ${formatoHora12(lunJue.cierra)}`,
-    `Viernes y Sábados: ${formatoHora12(vieSab.abre)} - ${formatoHora12(vieSab.cierra)}`,
-    "Domingos: Cerrado",
-  ];
+export function resumenHorario(horarios: ScheduleDay[] = HORARIO_BASE): string[] {
+  const datos = horarios.length > 0 ? horarios : HORARIO_BASE;
+  const grupos: { dias: number[]; texto: string }[] = [];
+
+  for (const d of [1, 2, 3, 4, 5, 6, 0]) {
+    const r = datos.find((h) => h.day_of_week === d);
+    const texto =
+      !r || r.closed || !r.open_time || !r.close_time
+        ? "Cerrado"
+        : `${formatoHora12(r.open_time)} - ${formatoHora12(r.close_time)}`;
+    const ultimo = grupos[grupos.length - 1];
+    if (ultimo && ultimo.texto === texto) ultimo.dias.push(d);
+    else grupos.push({ dias: [d], texto });
+  }
+
+  return grupos.map((g) => `${etiquetaDias(g.dias)}: ${g.texto}`);
 }

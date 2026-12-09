@@ -1,14 +1,14 @@
+import type { ReservaFormState } from "@/lib/reservations/rules";
+
 /**
- * Lo que la acción `crearReserva` (backend, ELE-30) le devuelve al formulario.
- * - `ok: true`   → la reserva se guardó; `message` es opcional.
- * - `error`      → mensaje claro para la persona (domingo, hora fuera de horario, sin cupo…).
- * - `null`       → todavía no se ha enviado nada.
+ * Lo que la Server Action `crearReserva` le devuelve al formulario.
+ * Es el `ReservaFormState` del backend (SAB-31: `error`, `fieldErrors`, `values`, `ok`)
+ * más un `message` opcional con el texto de éxito.
+ * - `null` → todavía no se ha enviado nada.
  */
-export type ReservaState = {
-  ok?: boolean;
-  error?: string;
-  message?: string;
-} | null;
+export type ReservaState =
+  | (NonNullable<ReservaFormState> & { message?: string })
+  | null;
 
 /** Firma de una Server Action compatible con <ReservaForm action={...} />. */
 export type ReservaAction = (

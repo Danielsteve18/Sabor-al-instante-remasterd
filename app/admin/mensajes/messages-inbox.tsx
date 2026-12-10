@@ -1,47 +1,40 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useMemo, useState, useTransition } from "react";
+import type { EstadoMensaje, MensajeContacto } from "@/lib/contact/admin";
 
-export interface ContactMessage {
-  id: string;
-  name: string;
-  email: string;
-  phone: string | null;
-  message: string;
-  status: "nuevo" | "atendido";
-  created_at: string;
+type FilterStatus = "todos" | EstadoMensaje;
+
+function formatDate(isoDate: string) {
+  try {
+    return new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeStyle: "short" }).format(new Date(isoDate));
+  } catch {
+    return isoDate;
+  }
 }
-
-type FilterStatus = "todos" | "nuevo" | "atendido";
 
 export function MessagesInbox({
   initialMessages,
+  initialFilter,
 }: {
-  initialMessages: ContactMessage[];
+  initialMessages: MensajeContacto[];
+  initialFilter: FilterStatus;
 }) {
-  const [messages, setMessages] = useState<ContactMessage[]>(initialMessages);
-  const [filter, setFilter] = useState<FilterStatus>("todos");
-  const [selectedId, setSelectedId] = useState<string | null>(
-    initialMessages[0]?.id ?? null
-  );
-  const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
+  const [messages, setMessages] = useState<MensajeContacto[]>(initialMessages);
+  const [filter, setFilter] = useState<FilterStatus>(initialFilter);
+  const [selectedId, setSelectedId] = useState<number | null>(initialMessages[0]?.id ?? null);
+  const [pendingId, setPendingId] = useState<number | null>(null);
+  const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [, startTransition] = useTransition();
 
-  const filteredMessages = useMemo(() => {
-    if (filter === "todos") return messages;
-    return messages.filter((msg) => msg.status === filter);
-  }, [messages, filter]);
+  const filteredMessages = useMemo(
+    () => (filter === "todos" ? messages : messages.filter((msg) => msg.status === filter)),
+    [messages, filter],
+  );
 
   const selectedMessage = useMemo(
-    () =>
-      filteredMessages.find((msg) => msg.id === selectedId) ??
-      filteredMessages[0] ??
-      null,
-    [filteredMessages, selectedId]
+    () => filteredMessages.find((msg) => msg.id === selectedId) ?? filteredMessages[0] ?? null,
+    [filteredMessages, selectedId],
   );
 
   const counts = useMemo(
@@ -50,80 +43,51 @@ export function MessagesInbox({
       nuevo: messages.filter((m) => m.status === "nuevo").length,
       atendido: messages.filter((m) => m.status === "atendido").length,
     }),
-    [messages]
+    [messages],
   );
 
-  const handleMarkAsAttended = async (id: string) => {
-    setUpdatingId(id);
+  function marcarAtendido(id: number) {
+    setPendingId(id);
     setFeedback(null);
-
-    const supabase = createClient();
-    const { error } = await supabase
-      .from("contact_messages")
-      .update({ status: "atendido" })
-      .eq("id", id);
-
-    setUpdatingId(null);
-
-    if (error) {
-      setFeedback({
-        type: "error",
-        text: "No se pudo actualizar el estado del mensaje. Intenta nuevamente.",
-      });
-      return;
-    }
-
-    setMessages((prev) =>
-      prev.map((msg) => (msg.id === id ? { ...msg, status: "atendido" } : msg))
-    );
-    setFeedback({
-      type: "success",
-      text: "Consulta marcada como atendida.",
+    startTransition(async () => {
+      try {
+        const res = await fetch(`/api/admin/mensajes/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "atendido" }),
+        });
+        const json = (await res.json()) as { ok?: boolean; mensaje?: MensajeContacto; error?: string };
+        if (!res.ok || !json.ok || !json.mensaje) {
+          setFeedback({ type: "error", text: json.error ?? "No se pudo actualizar el estado del mensaje." });
+          return;
+        }
+        setMessages((prev) => prev.map((msg) => (msg.id === id ? json.mensaje! : msg)));
+        setFeedback({ type: "success", text: "Consulta marcada como atendida." });
+      } catch {
+        setFeedback({ type: "error", text: "No se pudo actualizar el estado del mensaje." });
+      } finally {
+        setPendingId(null);
+      }
     });
-  };
-
-  const formatDate = (isoDate: string) => {
-    try {
-      return new Intl.DateTimeFormat("es-CO", {
-        dateStyle: "medium",
-        timeStyle: "short",
-      }).format(new Date(isoDate));
-    } catch {
-      return isoDate;
-    }
-  };
+  }
 
   return (
     <div className="space-y-6">
-      {/* Filtros por estado */}
-      <div
-        role="tablist"
-        aria-label="Filtrar consultas por estado"
-        className="flex flex-wrap gap-2"
-      >
-        {(
-          [
-            { key: "todos", label: `Todos (${counts.todos})` },
-            { key: "nuevo", label: `Nuevos (${counts.nuevo})` },
-            { key: "atendido", label: `Atendidos (${counts.atendido})` },
-          ] as const
-        ).map((tab) => {
+      <div role="tablist" aria-label="Filtrar consultas por estado" className="flex flex-wrap gap-2">
+        {([
+          { key: "todos", label: `Todos (${counts.todos})` },
+          { key: "nuevo", label: `Nuevos (${counts.nuevo})` },
+          { key: "atendido", label: `Atendidos (${counts.atendido})` },
+        ] as const).map((tab) => {
           const active = filter === tab.key;
           return (
             <button
               key={tab.key}
-              type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => {
-                setFilter(tab.key);
-                setFeedback(null);
-              }}
-              className={`rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
-                active
-                  ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-light)]"
-                  : "border-[var(--color-divider)] bg-[var(--color-secondary)] text-[var(--text-color)] hover:border-[var(--color-primary)] hover:text-[var(--color-light)]"
-              }`}
+              type="button"
+              onClick={() => setFilter(tab.key)}
+              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}
             >
               {tab.label}
             </button>
@@ -132,171 +96,105 @@ export function MessagesInbox({
       </div>
 
       {feedback && (
-        <div
-          role={feedback.type === "error" ? "alert" : "status"}
-          aria-live="polite"
-          className={`rounded-xl border px-4 py-3 text-sm font-medium ${
-            feedback.type === "success"
-              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-              : "border-red-500/40 bg-red-500/10 text-red-300"
-          }`}
-        >
+        <div role={feedback.type === "error" ? "alert" : "status"} aria-live="polite" className={`rounded-md border p-3 text-sm ${feedback.type === "success" ? "border-emerald-500/40 text-emerald-700" : "border-destructive text-destructive"}`}>
           {feedback.text}
         </div>
       )}
 
-      {filteredMessages.length === 0 ? (
-        <div className="rounded-[20px] border border-[var(--color-divider)] bg-[var(--color-secondary)] p-8 text-center text-sm text-[var(--text-color)]">
-          No hay consultas registradas en esta categoría.
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* 1. Listado de consultas */}
-          <section
-            aria-label="Listado de consultas"
-            className="space-y-3 lg:col-span-5"
-          >
-            {filteredMessages.map((item) => {
-              const isSelected = selectedMessage?.id === item.id;
-              const isNew = item.status === "nuevo";
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <section aria-label="Listado de consultas" className="overflow-hidden rounded-lg border border-border bg-card">
+          <div className="border-b border-border px-4 py-3">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-card-foreground">Consultas recibidas</h2>
+            <p className="text-xs text-muted-foreground">{filteredMessages.length} {filteredMessages.length === 1 ? "resultado" : "resultados"}</p>
+          </div>
 
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedId(item.id);
-                    setFeedback(null);
-                  }}
-                  aria-current={isSelected ? "true" : undefined}
-                  className={`w-full rounded-[16px] border p-4 text-left transition-colors ${
-                    isSelected
-                      ? "border-[var(--color-primary)] bg-[var(--color-secondary)]"
-                      : "border-[var(--color-divider)] bg-[var(--color-secondary)]/70 hover:border-[var(--color-primary)]/50"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-bold text-[var(--color-light)]">
-                        {item.name}
-                      </p>
-                      <p className="text-xs text-[var(--text-color)]">
-                        {item.email}
-                      </p>
-                    </div>
-                    <span
-                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
-                        isNew
-                          ? "bg-[var(--color-primary)]/20 text-[var(--color-primary)]"
-                          : "bg-emerald-500/15 text-emerald-300"
-                      }`}
-                    >
-                      {isNew ? "Nuevo" : "Atendido"}
-                    </span>
-                  </div>
-
-                  <p className="mt-2 line-clamp-2 text-xs text-[var(--text-color)]">
-                    {item.message}
-                  </p>
-
-                  <p className="mt-3 text-[11px] text-[var(--text-color)]/80">
-                    {formatDate(item.created_at)}
-                  </p>
-                </button>
-              );
-            })}
-          </section>
-
-          {/* 2. Detalle del mensaje completo + 3. Acción de cambio de estado */}
-          <section
-            aria-label="Detalle de la consulta"
-            className="rounded-[20px] border border-[var(--color-divider)] bg-[var(--color-secondary)] p-6 lg:col-span-7"
-          >
-            {selectedMessage && (
-              <div className="flex h-full flex-col justify-between gap-6">
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-divider)] pb-4">
-                    <div>
-                      <h2 className="text-xl font-extrabold text-[var(--color-light)]">
-                        {selectedMessage.name}
-                      </h2>
-                      <p className="mt-1 text-xs text-[var(--text-color)]">
-                        Recibido el {formatDate(selectedMessage.created_at)}
-                      </p>
-                    </div>
-
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-bold uppercase ${
-                        selectedMessage.status === "nuevo"
-                          ? "bg-[var(--color-primary)]/20 text-[var(--color-primary)]"
-                          : "bg-emerald-500/15 text-emerald-300"
-                      }`}
-                    >
-                      {selectedMessage.status === "nuevo" ? "Nuevo" : "Atendido"}
-                    </span>
-                  </div>
-
-                  {/* Datos del remitente */}
-                  <dl className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-[var(--color-divider)] bg-[var(--dark-color-divider)] p-4 text-sm sm:grid-cols-2">
-                    <div>
-                      <dt className="text-xs uppercase text-[var(--text-color)]">
-                        Correo electrónico
-                      </dt>
-                      <dd className="mt-0.5 font-medium text-[var(--color-light)]">
-                        <a
-                          href={`mailto:${selectedMessage.email}`}
-                          className="underline-offset-4 hover:text-[var(--color-primary)] hover:underline"
-                        >
-                          {selectedMessage.email}
-                        </a>
-                      </dd>
-                    </div>
-
-                    <div>
-                      <dt className="text-xs uppercase text-[var(--text-color)]">
-                        Teléfono
-                      </dt>
-                      <dd className="mt-0.5 font-medium text-[var(--color-light)]">
-                        {selectedMessage.phone || "No registrado"}
-                      </dd>
-                    </div>
-                  </dl>
-
-                  {/* Mensaje completo */}
-                  <div className="mt-5">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-color)]">
-                      Mensaje completo
-                    </h3>
-                    <div className="mt-2 whitespace-pre-wrap rounded-xl border border-[var(--color-divider)] bg-[var(--dark-color-divider)] p-4 text-sm leading-relaxed text-[var(--color-light)]">
-                      {selectedMessage.message}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Botón para marcar como atendido */}
-                <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[var(--color-divider)] pt-4">
-                  {selectedMessage.status === "nuevo" ? (
+          {filteredMessages.length === 0 ? (
+            <div className="px-4 py-10 text-center text-sm text-muted-foreground">No hay consultas para este filtro.</div>
+          ) : (
+            <ul className="max-h-[560px] divide-y divide-border overflow-y-auto">
+              {filteredMessages.map((msg) => {
+                const active = selectedMessage?.id === msg.id;
+                return (
+                  <li key={msg.id}>
                     <button
                       type="button"
-                      disabled={updatingId === selectedMessage.id}
-                      onClick={() => handleMarkAsAttended(selectedMessage.id)}
-                      className="rounded-full bg-[var(--color-primary)] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[var(--color-light)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                      onClick={() => setSelectedId(msg.id)}
+                      className={`flex w-full flex-col gap-2 px-4 py-4 text-left transition hover:bg-muted/40 ${active ? "bg-muted/50" : ""}`}
                     >
-                      {updatingId === selectedMessage.id
-                        ? "Actualizando..."
-                        : "Marcar como atendido"}
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-card-foreground">{msg.name}</p>
+                          <p className="truncate text-xs text-muted-foreground">{msg.email}</p>
+                        </div>
+                        <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${msg.status === "nuevo" ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}>
+                          {msg.status === "nuevo" ? "Nuevo" : "Atendido"}
+                        </span>
+                      </div>
+                      <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{msg.message}</p>
+                      <time className="text-[11px] text-muted-foreground" dateTime={msg.created_at}>{formatDate(msg.created_at)}</time>
                     </button>
-                  ) : (
-                    <span className="text-xs font-semibold text-emerald-300">
-                      Esta consulta ya fue marcada como atendida.
-                    </span>
-                  )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
+        <section aria-label="Detalle de la consulta" className="rounded-lg border border-border bg-card p-5">
+          {!selectedMessage ? (
+            <div className="flex min-h-[220px] items-center justify-center text-sm text-muted-foreground">Selecciona una consulta para ver el detalle.</div>
+          ) : (
+            <article className="space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Consulta #{selectedMessage.id}</p>
+                  <h2 className="mt-1 text-lg font-bold text-card-foreground">{selectedMessage.name}</h2>
                 </div>
+                <span className={`rounded-full px-3 py-1 text-xs font-bold uppercase ${selectedMessage.status === "nuevo" ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}>
+                  {selectedMessage.status === "nuevo" ? "Nuevo" : "Atendido"}
+                </span>
               </div>
-            )}
-          </section>
-        </div>
-      )}
+
+              <dl className="grid gap-4 text-sm sm:grid-cols-2">
+                <div>
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Correo</dt>
+                  <dd className="mt-1 break-words text-card-foreground"><a href={`mailto:${selectedMessage.email}`} className="underline underline-offset-2 hover:text-primary">{selectedMessage.email}</a></dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Fecha de llegada</dt>
+                  <dd className="mt-1 text-card-foreground"><time dateTime={selectedMessage.created_at}>{formatDate(selectedMessage.created_at)}</time></dd>
+                </div>
+                {selectedMessage.attended_at && (
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Atendido</dt>
+                    <dd className="mt-1 text-card-foreground"><time dateTime={selectedMessage.attended_at}>{formatDate(selectedMessage.attended_at)}</time></dd>
+                  </div>
+                )}
+              </dl>
+
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Mensaje</p>
+                <p className="mt-2 whitespace-pre-wrap rounded-md bg-muted/40 p-4 text-sm leading-relaxed text-card-foreground">{selectedMessage.message}</p>
+              </div>
+
+              <div className="border-t border-border pt-4">
+                {selectedMessage.status === "nuevo" ? (
+                  <button
+                    type="button"
+                    onClick={() => marcarAtendido(selectedMessage.id)}
+                    disabled={pendingId === selectedMessage.id}
+                    className="rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {pendingId === selectedMessage.id ? "Guardando..." : "Marcar como atendido"}
+                  </button>
+                ) : (
+                  <p className="text-sm text-muted-foreground">Esta consulta ya fue marcada como atendida.</p>
+                )}
+              </div>
+            </article>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

@@ -1,0 +1,53 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const LINKS = [
+  { href: "/", label: "Inicio" },
+  { href: "/menu", label: "Menú" },
+  { href: "/sobre-nosotros", label: "Sobre nosotros" },
+  { href: "/blog", label: "Blog" },
+  { href: "/contacto", label: "Contacto" },
+];
+
+export function SiteHeader() {
+  const pathname = usePathname();
+  if (pathname.startsWith("/admin")) return null;
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-brand-divider bg-brand-night/95 backdrop-blur">
+      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-4 py-4">
+        <Link href="/" className="text-lg font-extrabold uppercase tracking-tight text-brand-white">
+          Sabor <span className="text-brand-olive">al Instante</span>
+        </Link>
+
+        <nav aria-label="Principal" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-brand-gray">
+          {LINKS.map((l) => {
+            const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
+            return (
+              <Link
+                key={l.href}
+                href={l.href}
+                aria-current={active ? "page" : undefined}
+                className={`transition-colors hover:text-brand-olive ${active ? "text-brand-olive" : ""}`}
+              >
+                {l.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-3">
+          <Link href="/login" className="text-sm font-semibold text-brand-gray hover:text-brand-olive">Ingresar</Link>
+          <Link
+            href="/reservar"
+            className="rounded-full bg-brand-olive px-5 py-2.5 text-sm font-bold text-brand-carbon transition-colors hover:bg-brand-white"
+          >
+            Reservar
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+}

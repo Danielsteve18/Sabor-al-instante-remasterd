@@ -62,3 +62,24 @@ from (values
 where not exists (
     select 1 from dishes d where d.category_id = c.id and d.name = v.name
 );
+
+
+-- Ofertas diarias (SAB-28): una fila por plato y día (UNIQUE dish_id + offer_date).
+-- Fechas relativas a HOY (hora de Colombia) para que siempre haya ofertas
+-- vencidas, vigentes y futuras. Re-ejecutable: "on conflict do nothing".
+with hoy as (select (now() at time zone 'America/Bogota')::date as d)
+insert into daily_offers (dish_id, offer_date, offer_price, note)
+select di.id, hoy.d + g.n, o.offer_price, o.note
+from (values
+          -- plato,                          precio oferta, nota,                         desde, hasta (días desde hoy)
+          ('Grilled Salmon',                 24.00, 'Salmón de la semana',                0,  6),
+          ('Paella de Mariscos',             26.00, 'Paella para compartir',              0,  2),
+          ('Chocolate Lava Cake',            14.00, 'Postre del mes',                     0, 13),
+          ('Tiramisú',                       12.00, 'Dulce de temporada',                -2,  4),
+          ('Garlic Fries',                   20.00, 'Oferta ya terminada',               -5, -1),
+          ('Sopa de mariscos del Pacífico',  22.00, 'Próximamente: sopa del Pacífico',    3,  9)
+     ) as o(plato, offer_price, note, desde, hasta)
+         join dishes di on di.name = o.plato
+         cross join hoy
+         cross join lateral generate_series(o.desde, o.hasta) as g(n)
+on conflict (dish_id, offer_date) do nothing;

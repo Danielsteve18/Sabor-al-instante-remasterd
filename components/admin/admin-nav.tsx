@@ -107,5 +107,5 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { label: "Reservas", href: "/admin/reservas", icon: <CalendarIcon />, soon: true },
   { label: "Mensajes", href: "/admin/mensajes", icon: <MailIcon />, soon: true },
   { label: "Testimonios y blog", href: "/admin/contenido", icon: <MessageIcon />, soon: true },
-  { label: "Usuarios", href: "/admin/usuarios", icon: <UsersIcon />, soon: true },
+  { label: "Usuarios", href: "/admin/usuarios", icon: <UsersIcon /> },
 ];

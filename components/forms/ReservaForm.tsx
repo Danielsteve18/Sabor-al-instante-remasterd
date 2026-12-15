@@ -30,6 +30,8 @@ import {
   mensajeDiaCerrado,
 } from "@/lib/reservas";
 
+import { Spinner } from "@/components/ui/Spinner";
+
 type ReservaFormProps = {
   /** Server Action que guarda la reserva (`crearReserva`). */
   action: ReservaAction;
@@ -363,7 +365,7 @@ export function ReservaForm({
           disabled={pending}
           className="mt-1 flex h-[52px] w-full cursor-pointer items-center justify-center gap-[10px] rounded-xl border-none bg-brand-olive px-5 text-[17px] font-bold text-brand-carbon transition-colors duration-300 hover:bg-brand-white disabled:cursor-wait disabled:opacity-60 disabled:hover:bg-brand-olive"
         >
-          {pending && <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" />}
+          {pending && <Spinner />}
           {pending ? "Enviando…" : "Reservar ahora"}
         </button>
       </form>

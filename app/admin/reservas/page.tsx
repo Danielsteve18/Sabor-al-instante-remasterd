@@ -16,6 +16,7 @@ import {
 } from "@/lib/admin/reservas";
 import { createClient } from "@/lib/supabase/server";
 import type { ReservationStatus } from "@/types/database";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export const metadata: Metadata = { title: "Reservas · Admin · Sabor al Instante" };
 
@@ -156,9 +157,9 @@ async function Contenido({ searchParams }: { searchParams: SearchParams }) {
       </p>
 
       {reservas.length === 0 ? (
-        <p className="rounded-lg border border-border p-6 text-center text-muted-foreground">
-          No hay reservas con estos filtros.
-        </p>
+        <EmptyState tone="light" title="No hay reservas">
+          No hay reservas con estos filtros. Prueba con otra fecha o quita alguno.
+        </EmptyState>
       ) : (
         <ul className="flex flex-col gap-3">
           {reservas.map((r) => {

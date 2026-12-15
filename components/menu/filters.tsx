@@ -41,14 +41,14 @@ export function MenuFilters({ categorias }: MenuFiltersProps) {
 
   return (
     <section aria-label="Filtros del menú" className="mx-auto max-w-[1200px] px-[15px] pt-10">
-      <div className="flex flex-col gap-4 rounded-[20px] border border-[var(--color-divider)] bg-[var(--color-secondary)] p-5 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-4 rounded-[20px] border border-[var(--color-divider)] bg-[var(--brand-carbon)] p-5 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => updateUrlParams("category", "todas")}
             className={`rounded-full px-4 py-2 text-sm font-bold transition-colors ${
               currentCategory === "todas"
-                ? "bg-[var(--color-primary)] text-[var(--color-light)]"
+                ? "bg-[var(--brand-olive)] text-[var(--brand-carbon)]"
                 : "border border-[var(--color-divider)] bg-[var(--dark-color-divider)] text-[var(--text-color)] hover:text-[var(--color-light)]"
             }`}
           >
@@ -63,7 +63,7 @@ export function MenuFilters({ categorias }: MenuFiltersProps) {
                 onClick={() => updateUrlParams("category", categoria.slug)}
                 className={`rounded-full px-4 py-2 text-sm font-bold transition-colors ${
                   isActive
-                    ? "bg-[var(--color-primary)] text-[var(--color-light)]"
+                    ? "bg-[var(--brand-olive)] text-[var(--brand-carbon)]"
                     : "border border-[var(--color-divider)] bg-[var(--dark-color-divider)] text-[var(--text-color)] hover:text-[var(--color-light)]"
                 }`}
               >
@@ -80,7 +80,7 @@ export function MenuFilters({ categorias }: MenuFiltersProps) {
             onChange={(e) => setSearchTerm(e.currentTarget.value)}
             placeholder="Buscar plato por nombre..."
             aria-label="Buscar plato por nombre"
-            className="w-full rounded-full border border-[var(--color-divider)] bg-[var(--dark-color-divider)] px-4 py-2.5 pr-9 text-sm text-[var(--color-light)] placeholder-[var(--text-color)] focus:border-[var(--color-primary)] focus:outline-none"
+            className="w-full rounded-full border border-[var(--color-divider)] bg-[var(--dark-color-divider)] px-4 py-2.5 pr-9 text-sm text-[var(--color-light)] placeholder-[var(--text-color)] focus:border-[var(--brand-olive)] focus:outline-none"
           />
           {searchTerm && (
             <button

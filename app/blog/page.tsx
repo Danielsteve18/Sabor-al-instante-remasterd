@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listarPostsPublicos } from "@/lib/blog/posts";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export const metadata: Metadata = { title: "Blog · Sabor al Instante" };
 
@@ -23,7 +24,9 @@ export default async function BlogPage({ searchParams }: Props) {
       <h1 className="text-3xl font-bold text-foreground">Blog</h1>
 
       {posts.length === 0 ? (
-        <p className="text-muted-foreground">Todavía no hay publicaciones.</p>
+        <EmptyState tone="light" title="Todavía no hay publicaciones">
+          Vuelve pronto: estamos preparando contenido nuevo.
+        </EmptyState>
       ) : (
         <ul className="grid gap-6 sm:grid-cols-2">
           {posts.map((p) => (

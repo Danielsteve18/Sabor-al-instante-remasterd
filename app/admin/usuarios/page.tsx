@@ -5,6 +5,7 @@ import { UsuarioFila, type UsuarioAdmin } from "@/components/admin/UsuarioFila";
 import { ETIQUETA_ROL, ROLES, esRol } from "@/lib/admin/usuarios";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient, getSessionUser, requireAdmin } from "@/lib/supabase/server";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export const metadata: Metadata = { title: "Usuarios · Admin · Sabor al Instante" };
 
@@ -159,9 +160,14 @@ async function Contenido({ searchParams }: { searchParams: SearchParams }) {
       </form>
 
       {lista.length === 0 ? (
-        <p className="text-muted-foreground">
-          {todos.length === 0 ? "Todavía no hay usuarios registrados." : "Ningún usuario coincide con el filtro."}
-        </p>
+        <EmptyState
+          tone="light"
+          title={todos.length === 0 ? "Todavía no hay usuarios" : "Sin resultados"}
+        >
+          {todos.length === 0
+            ? "Cuando alguien se registre, aparecerá aquí."
+            : "Ningún usuario coincide con el filtro."}
+        </EmptyState>
       ) : (
         <ul className="flex flex-col gap-3">
           {lista.map((u) => (

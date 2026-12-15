@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { CategoriaCrearForm } from "@/components/admin/CategoriaCrearForm";
 import { CategoriaFila, type CategoriaAdmin } from "@/components/admin/CategoriaFila";
 import { createClient } from "@/lib/supabase/server";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export const metadata: Metadata = { title: "Categorías · Admin · Sabor al Instante" };
 
@@ -64,7 +65,11 @@ async function ListaCategorias() {
 
   const lista = (categorias.data ?? []) as CategoriaAdmin[];
   if (lista.length === 0) {
-    return <p className="text-muted-foreground">Todavía no hay categorías. Crea la primera arriba.</p>;
+    return (
+      <EmptyState tone="light" title="Todavía no hay categorías">
+        Crea la primera con el formulario de arriba.
+      </EmptyState>
+    );
   }
 
   return (

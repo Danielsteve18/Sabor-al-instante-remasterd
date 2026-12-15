@@ -44,7 +44,7 @@ export function DishCard({
 
   return (
     <article
-      className={`group flex flex-col justify-between overflow-hidden rounded-2xl bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
+      className={`group flex flex-col justify-between overflow-hidden rounded-2xl bg-white shadow-sm transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl ${
         isOffer ? 'border-2 border-[#a6a182]' : 'border border-gray-200'
       }`}
     >
@@ -55,6 +55,7 @@ export function DishCard({
               src={dish.image_url}
               alt={`Plato: ${dish.name}`}
               fill
+              sizes="(max-width: 576px) 100vw, (max-width: 992px) 50vw, 380px"
               className="object-cover transition-transform duration-500 group-hover:scale-105"
             />
           ) : (

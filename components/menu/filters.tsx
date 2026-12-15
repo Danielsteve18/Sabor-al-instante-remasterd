@@ -82,14 +82,14 @@ export function MenuFilters({ categorias }: MenuFiltersProps) {
             aria-label="Buscar plato por nombre"
             className="w-full rounded-full border border-[var(--color-divider)] bg-[var(--dark-color-divider)] px-4 py-2.5 pr-9 text-sm text-[var(--color-light)] placeholder-[var(--text-color)] focus:border-[var(--brand-olive)] focus:outline-none"
           />
-          {searchTerm && (
+                    {searchTerm && (
             <button
               type="button"
               onClick={() => setSearchTerm("")}
               aria-label="Limpiar búsqueda"
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-[var(--text-color)] hover:text-[var(--color-light)]"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded px-1 text-sm text-[var(--text-color)] hover:text-[var(--color-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-olive)]"
             >
-              ✕
+              <span aria-hidden="true">×</span>
             </button>
           )}
         </div>

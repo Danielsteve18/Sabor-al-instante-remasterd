@@ -104,8 +104,8 @@ export type AdminNavItem = {
 export const ADMIN_NAV: AdminNavItem[] = [
   { label: "Resumen", href: "/admin", icon: <DashboardIcon /> },
   { label: "Platos", href: "/admin/platos", icon: <ImageIcon /> },
-  { label: "Reservas", href: "/admin/reservas", icon: <CalendarIcon />, soon: true },
-  { label: "Mensajes", href: "/admin/mensajes", icon: <MailIcon />, soon: true },
+  { label: "Reservas", href: "/admin/reservas", icon: <CalendarIcon /> },
+  { label: "Mensajes", href: "/admin/mensajes", icon: <MailIcon /> },
   { label: "Testimonios y blog", href: "/admin/contenido", icon: <MessageIcon />, soon: true },
   { label: "Usuarios", href: "/admin/usuarios", icon: <UsersIcon /> },
 ];

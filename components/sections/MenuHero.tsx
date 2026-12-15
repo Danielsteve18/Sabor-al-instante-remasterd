@@ -35,7 +35,7 @@ export function MenuHero() {
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-4">
           <Link
-            href="/reserva"
+            href="/reservar"
             className="flex items-center gap-[10px] rounded-full bg-[var(--brand-olive)] px-[25px] py-[17px] text-base font-bold text-[var(--brand-carbon)] no-underline transition duration-300 active:scale-[0.98] hover:bg-[var(--color-light)] hover:text-[var(--dark-color-divider)]"
           >
             Reserva una mesa

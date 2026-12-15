@@ -13,8 +13,16 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body>
+        <a
+          href="#contenido-principal"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-brand-olive focus:px-4 focus:py-2 focus:font-semibold focus:text-brand-carbon"
+        >
+          Saltar al contenido
+        </a>
         <SiteHeader />
-        {children}
+        <div id="contenido-principal" tabIndex={-1} className="focus:outline-none">
+          {children}
+        </div>
       </body>
     </html>
   );

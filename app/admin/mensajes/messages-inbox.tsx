@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import type { EstadoMensaje, MensajeContacto } from "@/lib/contact/admin";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type FilterStatus = "todos" | EstadoMensaje;
 
@@ -109,7 +110,11 @@ export function MessagesInbox({
           </div>
 
           {filteredMessages.length === 0 ? (
-            <div className="px-4 py-10 text-center text-sm text-muted-foreground">No hay consultas para este filtro.</div>
+            <div className="p-4">
+              <EmptyState tone="light" title="Sin consultas">
+                No hay consultas para este filtro.
+              </EmptyState>
+            </div>
           ) : (
             <ul className="max-h-[560px] divide-y divide-border overflow-y-auto">
               {filteredMessages.map((msg) => {

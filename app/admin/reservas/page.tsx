@@ -21,17 +21,20 @@ import { EmptyState } from "@/components/ui/EmptyState";
 export const metadata: Metadata = { title: "Reservas · Admin · Sabor al Instante" };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-
 const LIMITE = 200;
 
 export default function ReservasAdminPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main className="mx-auto flex min-h-screen max-w-4xl flex-col gap-6 px-4 py-10">
-      <header className="flex flex-col gap-2">
-        <Link href="/admin" className="text-sm font-semibold text-primary underline">
-          ← Panel de administración
-        </Link>
-        <h1 className="text-2xl font-bold text-foreground">Reservas</h1>
+    <main className="mx-auto flex min-h-screen max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
+      <Link href="/admin" className="text-sm font-semibold text-primary underline underline-offset-2">
+        ← Panel de administración
+      </Link>
+      <header className="rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+        <div className="space-y-1.5">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Operación</p>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Reservas</h1>
+          <p className="text-sm text-muted-foreground">Gestiona las reservas de clientes e invitados.</p>
+        </div>
       </header>
       <Suspense fallback={<p className="text-muted-foreground">Cargando reservas…</p>}>
         <Contenido searchParams={searchParams} />
@@ -58,26 +61,20 @@ async function Contenido({ searchParams }: { searchParams: SearchParams }) {
     .order("reserved_date", { ascending: true })
     .order("reserved_time", { ascending: true })
     .limit(LIMITE);
-  // Sin fecha: de hoy en adelante. Con fecha: solo ese día (sirve también para ver días pasados).
   consulta = fecha ? consulta.eq("reserved_date", fecha) : consulta.gte("reserved_date", hoyBogota());
-  if (estado) consulta = consulta.eq("status", estado);
+  if (estado) consulta.eq("status", estado);
 
   const { data, error } = await consulta;
   if (error) throw new Error(`No se pudieron leer las reservas: ${error.message}`);
   const reservas = data ?? [];
 
-  // Nombre del cliente con cuenta (reservations.user_id apunta a auth.users, no a profiles).
   const ids = [...new Set(reservas.map((r) => r.user_id).filter((v): v is string => !!v))];
   const nombres = new Map<string, string>();
   if (ids.length > 0) {
-    const { data: perfiles } = await supabase
-      .from("profiles")
-      .select("id, full_name")
-      .in("id", ids);
+    const { data: perfiles } = await supabase.from("profiles").select("id, full_name").in("id", ids);
     for (const p of perfiles ?? []) nombres.set(p.id, p.full_name || "");
   }
 
-  // Ruta con filtros a la que se vuelve después de confirmar o cancelar.
   const filtros = new URLSearchParams();
   if (fecha) filtros.set("fecha", fecha);
   if (estado) filtros.set("estado", estado);
@@ -87,73 +84,61 @@ async function Contenido({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       {aviso.ok && (
-        <p role="status" className="rounded-md border border-border bg-card px-4 py-3 text-card-foreground">
+        <p role="status" className="rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-foreground">
           {aviso.ok}
         </p>
       )}
       {aviso.error && (
-        <p role="alert" className="rounded-md border border-destructive px-4 py-3 text-destructive">
+        <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
           {aviso.error}
         </p>
       )}
 
       <form
         method="get"
-        className="flex flex-wrap items-end gap-3 rounded-lg border border-border bg-card p-4 text-card-foreground"
+        className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-4 text-card-foreground"
       >
-        <div>
-          <label htmlFor="filtro-fecha" className="text-sm font-medium">
-            Fecha
-          </label>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="filtro-fecha" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Fecha</label>
           <input
             id="filtro-fecha"
             name="fecha"
             type="date"
             defaultValue={fecha}
-            className="mt-1 block rounded-md border border-input bg-background px-3 py-2 text-foreground"
+            className="rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground"
           />
         </div>
-        <div>
-          <label htmlFor="filtro-estado" className="text-sm font-medium">
-            Estado
-          </label>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="filtro-estado" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Estado</label>
           <select
             id="filtro-estado"
             name="estado"
             defaultValue={estado ?? ""}
-            className="mt-1 block rounded-md border border-input bg-background px-3 py-2 text-foreground"
+            className="rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground"
           >
             <option value="">Todos</option>
             {ESTADOS.map((e) => (
-              <option key={e} value={e}>
-                {ETIQUETA_ESTADO[e]}
-              </option>
+              <option key={e} value={e}>{ETIQUETA_ESTADO[e]}</option>
             ))}
           </select>
         </div>
-        <button
-          type="submit"
-          className="rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground"
-        >
-          Filtrar
-        </button>
-        {(fecha || estado) && (
-          <Link
-            href="/admin/reservas"
-            className="rounded-md border border-input px-4 py-2 font-semibold text-foreground hover:bg-muted"
-          >
-            Limpiar
-          </Link>
-        )}
+        <div className="flex gap-2 self-end">
+          <button type="submit" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90">
+            Filtrar
+          </button>
+          {(fecha || estado) && (
+            <Link href="/admin/reservas" className="rounded-lg border border-input px-4 py-2 text-sm font-semibold text-foreground transition hover:bg-muted">
+              Limpiar
+            </Link>
+          )}
+        </div>
       </form>
 
       <p className="text-sm text-muted-foreground">
-        {fecha
-          ? `Reservas del ${formatearFecha(fecha)}`
-          : "Reservas de hoy en adelante (elige una fecha para ver otro día)"}
-        {estado ? ` · ${ETIQUETA_ESTADO[estado].toLowerCase()}s` : ""} · {reservas.length}{" "}
+        {fecha ? `Reservas del ${formatearFecha(fecha)}` : "Reservas de hoy en adelante"}
+        {estado ? ` · ${ETIQUETA_ESTADO[estado].toLowerCase()}s` : ""} · <strong>{reservas.length}</strong>{" "}
         {reservas.length === 1 ? "resultado" : "resultados"}
-        {reservas.length === LIMITE ? ` (máximo ${LIMITE}; afina los filtros)` : ""}
+        {reservas.length === LIMITE ? ` (máximo ${LIMITE})` : ""}
       </p>
 
       {reservas.length === 0 ? (
@@ -161,53 +146,66 @@ async function Contenido({ searchParams }: { searchParams: SearchParams }) {
           No hay reservas con estos filtros. Prueba con otra fecha o quita alguno.
         </EmptyState>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {reservas.map((r) => {
-            const nombre =
-              r.guest_name || (r.user_id ? nombres.get(r.user_id) : "") || "Sin nombre";
-            return (
-              <li
-                key={r.id}
-                className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 text-card-foreground sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="flex flex-col gap-1">
-                  <p className="font-semibold">
-                    {formatearHora(r.reserved_time)} · {r.people}{" "}
-                    {r.people === 1 ? "persona" : "personas"}
-                    <EstadoBadge status={r.status as ReservationStatus} />
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {fecha ? nombre : `${formatearFecha(r.reserved_date)} · ${nombre}`}
-                    {r.user_id ? "" : " (invitado)"}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <Link
-                    href={`/admin/reservas/${r.id}?volver=${encodeURIComponent(volver)}`}
-                    className="text-sm font-semibold text-primary underline"
-                  >
-                    Ver detalle
-                  </Link>
-                  <ReservaAcciones id={r.id} status={r.status as ReservationStatus} volver={volver} />
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="overflow-x-auto rounded-xl border border-border">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-border bg-muted/60 text-muted-foreground">
+                <th scope="col" className="px-4 py-3 font-semibold">Fecha / Hora</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Cliente</th>
+                <th scope="col" className="hidden px-4 py-3 font-semibold sm:table-cell">Personas</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Estado</th>
+                <th scope="col" className="px-4 py-3 text-right font-semibold">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {reservas.map((r) => {
+                const nombre = r.guest_name || (r.user_id ? nombres.get(r.user_id) : "") || "Sin nombre";
+                return (
+                  <tr key={r.id} className="border-b border-border bg-card text-card-foreground transition-colors last:border-0 hover:bg-muted/30">
+                    <td className="px-4 py-3">
+                      <p className="font-semibold">{formatearHora(r.reserved_time)}</p>
+                      <p className="text-xs text-muted-foreground">{formatearFecha(r.reserved_date)}</p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <p className="font-medium">{nombre}</p>
+                      {!r.user_id && <p className="text-xs text-muted-foreground">Invitado</p>}
+                    </td>
+                    <td className="hidden px-4 py-3 tabular-nums sm:table-cell">
+                      {r.people} {r.people === 1 ? "persona" : "personas"}
+                    </td>
+                    <td className="px-4 py-3">
+                      <EstadoBadge status={r.status as ReservationStatus} />
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap items-center justify-end gap-3">
+                        <Link
+                          href={`/admin/reservas/${r.id}?volver=${encodeURIComponent(volver)}`}
+                          className="text-xs font-semibold text-primary underline underline-offset-2 hover:no-underline"
+                        >
+                          Ver
+                        </Link>
+                        <ReservaAcciones id={r.id} status={r.status as ReservationStatus} volver={volver} />
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );
 }
 
 function EstadoBadge({ status }: { status: ReservationStatus }) {
-  const estilo =
-    status === "confirmada"
-      ? "border-primary text-foreground"
-      : status === "cancelada"
-        ? "border-destructive text-destructive"
-        : "border-input text-muted-foreground";
+  const estilos: Record<ReservationStatus, string> = {
+    confirmada: "bg-primary/15 text-primary border-primary/30",
+    pendiente:  "bg-amber-500/10 text-amber-600 border-amber-500/30",
+    cancelada:  "bg-destructive/10 text-destructive border-destructive/30",
+  };
   return (
-    <span className={`ml-2 rounded-full border px-2 py-0.5 text-xs font-medium ${estilo}`}>
+    <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${estilos[status]}`}>
       {ETIQUETA_ESTADO[status]}
     </span>
   );

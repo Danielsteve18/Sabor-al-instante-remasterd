@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Categoria } from "@/types/menu";
+import { IconX } from "@/components/ui/Icons";
 
 interface MenuFiltersProps {
   categorias: Categoria[];
@@ -89,7 +90,7 @@ export function MenuFilters({ categorias }: MenuFiltersProps) {
               aria-label="Limpiar búsqueda"
               className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded px-1 text-sm text-[var(--text-color)] hover:text-[var(--color-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-olive)]"
             >
-              <span aria-hidden="true">×</span>
+              <IconX className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
         </div>

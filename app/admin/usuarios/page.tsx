@@ -10,24 +10,25 @@ import { EmptyState } from "@/components/ui/EmptyState";
 export const metadata: Metadata = { title: "Usuarios · Admin · Sabor al Instante" };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-
 const LIMITE = 500;
-
 const unico = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 export default function UsuariosAdminPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col gap-6 px-4 py-10">
-      <header className="flex flex-col gap-2">
-        <Link href="/admin" className="text-sm font-semibold text-primary underline">
-          ← Panel de administración
-        </Link>
-        <h1 className="text-2xl font-bold text-foreground">Usuarios y roles</h1>
-        <p className="text-muted-foreground">
-          Decide quién entra al panel. <strong>Cliente</strong>: solo reserva.{" "}
-          <strong>Staff</strong>: apoyo del restaurante. <strong>Administrador</strong>: acceso
-          completo al panel.
-        </p>
+    <main className="mx-auto flex min-h-screen max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
+      <Link href="/admin" className="text-sm font-semibold text-primary underline underline-offset-2">
+        ← Panel de administración
+      </Link>
+      <header className="rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+        <div className="space-y-1.5">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Sistema</p>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Usuarios y roles</h1>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            Decide quién entra al panel. <strong className="text-foreground">Cliente</strong>: solo reserva.{" "}
+            <strong className="text-foreground">Staff</strong>: apoyo del restaurante.{" "}
+            <strong className="text-foreground">Administrador</strong>: acceso completo.
+          </p>
+        </div>
       </header>
       <Suspense fallback={<p className="text-muted-foreground">Cargando usuarios…</p>}>
         <Contenido searchParams={searchParams} />
@@ -36,11 +37,6 @@ export default function UsuariosAdminPage({ searchParams }: { searchParams: Sear
   );
 }
 
-/**
- * Correos de auth.users. profiles no guarda el correo, así que se leen con service_role
- * (solo en servidor y solo después de comprobar que quien pide es admin).
- * Si la clave no está configurada, la lista se muestra igual, sin correos.
- */
 async function correosPorId(): Promise<Map<string, string>> {
   const correos = new Map<string, string>();
   try {
@@ -65,7 +61,6 @@ const fechaCorta = new Intl.DateTimeFormat("es-CO", {
 });
 
 async function Contenido({ searchParams }: { searchParams: SearchParams }) {
-  // El layout ya lo exige; se repite porque esta página lee datos de todos los usuarios.
   await requireAdmin("/admin/usuarios");
 
   const params = await searchParams;
@@ -74,7 +69,6 @@ async function Contenido({ searchParams }: { searchParams: SearchParams }) {
   const rol = esRol(rolParam) ? rolParam : undefined;
 
   const supabase = await createClient();
-  // RLS (profiles_select) deja al admin ver todos los perfiles.
   const [{ data, error }, correos, yo] = await Promise.all([
     supabase
       .from("profiles")
@@ -106,57 +100,53 @@ async function Contenido({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      <p className="text-sm text-muted-foreground">
-        {todos.length} {todos.length === 1 ? "usuario" : "usuarios"} ·{" "}
-        {ROLES.map((r) => `${conteo[r]} ${ETIQUETA_ROL[r].toLowerCase()}`).join(" · ")}
-      </p>
+      <div className="flex flex-wrap gap-2">
+        {ROLES.map((r) => (
+          <span key={r} className="rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground">
+            {conteo[r]} {ETIQUETA_ROL[r].toLowerCase()}
+          </span>
+        ))}
+      </div>
 
       <form
         method="get"
-        className="flex flex-wrap items-end gap-3 rounded-lg border border-border bg-card p-4 text-card-foreground"
+        className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-4 text-card-foreground"
       >
-        <div className="grow">
-          <label htmlFor="filtro-q" className="text-sm font-medium">
-            Buscar
-          </label>
+        <div className="flex min-w-[200px] flex-1 flex-col gap-1">
+          <label htmlFor="filtro-q" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Buscar</label>
           <input
             id="filtro-q"
             name="q"
             type="search"
             defaultValue={q}
             placeholder="Nombre o correo"
-            className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-foreground"
+            className="rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground"
           />
         </div>
-        <div>
-          <label htmlFor="filtro-rol" className="text-sm font-medium">
-            Rol
-          </label>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="filtro-rol" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Rol</label>
           <select
             id="filtro-rol"
             name="rol"
             defaultValue={rol ?? ""}
-            className="mt-1 block rounded-md border border-input bg-background px-3 py-2 text-foreground"
+            className="rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground"
           >
             <option value="">Todos</option>
             {ROLES.map((r) => (
-              <option key={r} value={r}>
-                {ETIQUETA_ROL[r]}
-              </option>
+              <option key={r} value={r}>{ETIQUETA_ROL[r]}</option>
             ))}
           </select>
         </div>
-        <button
-          type="submit"
-          className="rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground"
-        >
-          Filtrar
-        </button>
-        {(q || rol) && (
-          <Link href="/admin/usuarios" className="py-2 text-sm font-semibold text-primary underline">
-            Quitar filtros
-          </Link>
-        )}
+        <div className="flex gap-2 self-end">
+          <button type="submit" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90">
+            Filtrar
+          </button>
+          {(q || rol) && (
+            <Link href="/admin/usuarios" className="rounded-lg border border-input px-4 py-2 text-sm font-semibold text-foreground transition hover:bg-muted">
+              Limpiar
+            </Link>
+          )}
+        </div>
       </form>
 
       {lista.length === 0 ? (

@@ -70,7 +70,7 @@ export default function SobreNosotrosPage() {
           <h1 className="mt-2 text-3xl font-extrabold uppercase tracking-[-0.5px] md:text-5xl">
             Sobre nosotros
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-color)] md:text-base">
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-color)] md:mx-0 md:text-base">
             En Sabor al Instante combinamos tradición culinaria, ingredientes
             frescos y un servicio ágil para llevar lo mejor de nuestra cocina a
             tu mesa.
@@ -109,6 +109,10 @@ export default function SobreNosotrosPage() {
               <img
                 src={IMAGEN_EQUIPO_RESTAURANTE}
                 alt="Equipo de cocina y servicio de Sabor al Instante"
+                decoding="async"
+                fetchPriority="high"
+                width={1200}
+                height={750}
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div
@@ -147,6 +151,10 @@ export default function SobreNosotrosPage() {
                   src={valor.imagen}
                   alt=""
                   aria-hidden="true"
+                  loading="lazy"
+                  decoding="async"
+                  width={800}
+                  height={600}
                   className="absolute inset-0 h-full w-full object-cover opacity-35 transition-transform duration-500 group-hover:scale-105"
                 />
                 <div
@@ -191,6 +199,10 @@ export default function SobreNosotrosPage() {
                   src={persona.imagen}
                   alt=""
                   aria-hidden="true"
+                  loading="lazy"
+                  decoding="async"
+                  width={800}
+                  height={600}
                   className="absolute inset-0 h-full w-full object-cover opacity-30 transition-transform duration-500 group-hover:scale-105"
                 />
                 <div

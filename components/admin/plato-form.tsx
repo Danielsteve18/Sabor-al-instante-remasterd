@@ -60,7 +60,15 @@ export function PlatoForm({ accion, categorias, inicial, textoBoton }: Props) {
         <label htmlFor="imagen">Imagen (JPG, PNG o WEBP, máximo 2 MB){inicial?.image_url ? ". Déjala vacía para conservar la actual." : ""}</label>
         {inicial?.image_url && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={inicial.image_url} alt="Imagen actual" className="aspect-[4/3] w-48 rounded-md object-cover" />
+          <img
+            src={inicial.image_url}
+            alt={`Imagen actual de ${inicial.name}`}
+            loading="lazy"
+            decoding="async"
+            width={320}
+            height={240}
+            className="aspect-[4/3] w-48 rounded-md object-cover"
+          />
         )}
         <input id="imagen" type="file" name="imagen" accept="image/jpeg,image/png,image/webp" />
         {fe.imagen && <span className="text-sm text-destructive">{fe.imagen}</span>}

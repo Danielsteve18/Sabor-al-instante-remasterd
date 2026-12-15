@@ -33,7 +33,15 @@ export default async function BlogPage({ searchParams }: Props) {
             <li key={p.id} className="flex flex-col gap-2 rounded-md bg-card p-4 text-card-foreground">
               {p.cover_image_url && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.cover_image_url} alt="" className="aspect-video w-full rounded-md object-cover" />
+                <img
+                  src={p.cover_image_url}
+                  alt={p.title}
+                  loading="lazy"
+                  decoding="async"
+                  width={800}
+                  height={450}
+                  className="aspect-video w-full rounded-md object-cover"
+                />
               )}
               <span className="text-sm text-muted-foreground">{fecha(p.published_at)}</span>
               <h2 className="text-xl font-semibold">
@@ -47,9 +55,9 @@ export default async function BlogPage({ searchParams }: Props) {
 
       {paginacion.totalPaginas > 1 && (
         <nav className="flex items-center justify-between text-sm" aria-label="Paginación">
-          {pagina > 1 ? <Link href={`/blog?pagina=${pagina - 1}`} className="font-semibold text-primary underline">← Anteriores</Link> : <span />}
+          {pagina > 1 ? <Link href={`/blog?pagina=${pagina - 1}`} className="font-semibold text-primary underline underline-offset-2 hover:text-brand-olive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-olive rounded">← Anteriores</Link> : <span />}
           <span className="text-muted-foreground">Página {pagina} de {paginacion.totalPaginas}</span>
-          {pagina < paginacion.totalPaginas ? <Link href={`/blog?pagina=${pagina + 1}`} className="font-semibold text-primary underline">Siguientes →</Link> : <span />}
+          {pagina < paginacion.totalPaginas ? <Link href={`/blog?pagina=${pagina + 1}`} className="font-semibold text-primary underline underline-offset-2 hover:text-brand-olive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-olive rounded">Siguientes →</Link> : <span />}
         </nav>
       )}
     </main>

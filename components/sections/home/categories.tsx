@@ -174,6 +174,7 @@ export async function Categories() {
                     src={image}
                     alt=""
                     fill
+                    priority={index === 0}
                     sizes="(max-width: 576px) 90vw, (max-width: 992px) 45vw, 380px"
                     className="object-cover transition-transform duration-500 group-hover:scale-110"
                   />

@@ -19,7 +19,15 @@ export default async function PostPage({ params }: Props) {
       )}
       {post.cover_image_url && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={post.cover_image_url} alt="" className="aspect-video w-full rounded-md object-cover" />
+        <img
+          src={post.cover_image_url}
+          alt={post.title}
+          decoding="async"
+          fetchPriority="high"
+          width={1200}
+          height={675}
+          className="aspect-video w-full rounded-md object-cover"
+        />
       )}
       {/* Texto plano con saltos de línea: no se inyecta HTML. */}
       <article className="whitespace-pre-line leading-relaxed text-foreground">{post.content}</article>

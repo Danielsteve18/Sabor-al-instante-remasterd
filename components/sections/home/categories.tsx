@@ -167,7 +167,7 @@ export async function Categories() {
               {/* `flex` en el li hace que todas las tarjetas de una fila tengan la misma altura */}
               <Link
                 href={`/menu#${category.slug}`}
-                className="group flex w-full flex-col overflow-hidden rounded-2xl border border-brand-divider bg-brand-night shadow-lg transition-all duration-300 hover:-translate-y-1 hover:border-brand-olive/60 hover:shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-olive"
+                className="group flex w-full flex-col overflow-hidden rounded-2xl border border-brand-divider bg-brand-night shadow-lg transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-brand-olive/60 hover:shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-olive"
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden">
                   <Image
@@ -175,7 +175,7 @@ export async function Categories() {
                     alt=""
                     fill
                     sizes="(max-width: 576px) 90vw, (max-width: 992px) 45vw, 380px"
-                    className="object-cover transition-transform duration-700 group-hover:scale-110"
+                    className="object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                   <div
                     aria-hidden="true"

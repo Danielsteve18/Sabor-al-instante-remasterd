@@ -42,7 +42,7 @@ export function SiteHeader() {
           <Link href="/login" className="text-sm font-semibold text-brand-gray hover:text-brand-olive">Ingresar</Link>
           <Link
             href="/reservar"
-            className="rounded-full bg-brand-olive px-5 py-2.5 text-sm font-bold text-brand-carbon transition-colors hover:bg-brand-white"
+            className="rounded-full bg-brand-olive px-5 py-2.5 text-sm font-bold text-brand-carbon transition duration-300 hover:bg-brand-white active:scale-[0.98]"
           >
             Reservar
           </Link>

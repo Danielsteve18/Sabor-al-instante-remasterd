@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { IconCheckCircle, IconX, IconXCircle } from "@/components/ui/Icons";
 
 type FloatingMessageProps = {
   type: "error" | "success";
@@ -14,12 +15,14 @@ type FloatingMessageProps = {
 const estilos = {
   error: {
     caja: "border-[#dc3545]/40 bg-[#3a2222] text-[#ff6b7a]",
-    icono: "fa-circle-xmark text-[#dc3545]",
+    Icono: IconXCircle,
+    colorIcono: "text-[#dc3545]",
     rol: "alert" as const,
   },
   success: {
     caja: "border-[#8fae56]/40 bg-[#2e3425] text-[#a8d46f]",
-    icono: "fa-circle-check text-[#8fae56]",
+    Icono: IconCheckCircle,
+    colorIcono: "text-[#8fae56]",
     rol: "status" as const,
   },
 };
@@ -59,11 +62,11 @@ export function FloatingMessage({
     <div className="pointer-events-none fixed inset-x-0 top-[110px] z-[1100] flex justify-center px-[15px]">
       <div
         role={s.rol}
-        className={`pointer-events-auto flex w-full max-w-[480px] items-center gap-3 rounded-[10px] border px-5 py-[15px] text-[15px] shadow-[0_8px_30px_rgba(0,0,0,0.4)] transition-all duration-300 ${s.caja} ${
+        className={`pointer-events-auto flex w-full max-w-[480px] items-center gap-3 rounded-[10px] border px-5 py-[15px] text-[15px] shadow-[0_8px_30px_rgba(0,0,0,0.4)] transition-[opacity,transform] duration-300 ${s.caja} ${
           visible ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"
         }`}
       >
-        <i className={`fa-solid ${s.icono} text-[20px]`} aria-hidden="true" />
+        <s.Icono className={`h-5 w-5 ${s.colorIcono}`} />
         <span className="flex-1">{message}</span>
         <button
           type="button"
@@ -72,9 +75,9 @@ export function FloatingMessage({
             setTimeout(() => alCerrar.current(), 300);
           }}
           aria-label="Cerrar mensaje"
-          className="cursor-pointer border-none bg-transparent p-1 text-current opacity-70 transition-opacity hover:opacity-100"
+          className="cursor-pointer rounded border-none bg-transparent p-1 text-current opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
         >
-          <i className="fa-solid fa-xmark" aria-hidden="true" />
+          <IconX />
         </button>
       </div>
     </div>

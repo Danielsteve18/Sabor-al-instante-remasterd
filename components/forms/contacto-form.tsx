@@ -48,24 +48,35 @@ export function ContactoForm() {
         <label>No llenar <input type="text" name="sitio_web" tabIndex={-1} autoComplete="off" /></label>
       </div>
 
-      {(["nombre", "correo", "mensaje"] as const).map((campo) => (
-        <div key={campo} className="flex flex-col gap-1">
-          <label htmlFor={campo} className="capitalize text-foreground">{campo}</label>
-          {campo === "mensaje" ? (
-            <textarea id={campo} name={campo} rows={5} aria-invalid={fe[campo] ? true : undefined} className={inputClass} />
-          ) : (
-            <input
-              id={campo}
-              name={campo}
-              type={campo === "correo" ? "email" : "text"}
-              autoComplete={campo === "correo" ? "email" : "name"}
-              aria-invalid={fe[campo] ? true : undefined}
-              className={inputClass}
-            />
-          )}
-          {fe[campo] && <p className="text-sm text-destructive">{fe[campo]}</p>}
-        </div>
-      ))}
+      {(["nombre", "correo", "mensaje"] as const).map((campo) => {
+        const errorId = `${campo}-error`;
+        return (
+          <div key={campo} className="flex flex-col gap-1">
+            <label htmlFor={campo} className="capitalize text-foreground">{campo}</label>
+            {campo === "mensaje" ? (
+              <textarea
+                id={campo}
+                name={campo}
+                rows={5}
+                aria-invalid={fe[campo] ? true : undefined}
+                aria-describedby={fe[campo] ? errorId : undefined}
+                className={inputClass}
+              />
+            ) : (
+              <input
+                id={campo}
+                name={campo}
+                type={campo === "correo" ? "email" : "text"}
+                autoComplete={campo === "correo" ? "email" : "name"}
+                aria-invalid={fe[campo] ? true : undefined}
+                aria-describedby={fe[campo] ? errorId : undefined}
+                className={inputClass}
+              />
+            )}
+            {fe[campo] && <p id={errorId} className="text-sm text-destructive">{fe[campo]}</p>}
+          </div>
+        );
+      })}
 
       {estado.tipo === "error" && estado.error && (
         <p role="alert" className="rounded-md border border-destructive p-3 text-sm text-destructive">{estado.error}</p>

@@ -16,31 +16,20 @@ interface DishCardProps {
   dish: Dish;
   oferta?: number;
   variant?: 'menu' | 'offer';
-  onAddToCart?: (dish: Dish, quantity: number) => void;
 }
 
 export function DishCard({
   dish,
   oferta,
   variant = oferta != null ? 'offer' : 'menu',
-  onAddToCart,
 }: DishCardProps) {
   const [isFavorite, setIsFavorite] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [quantity, setQuantity] = useState(1);
-  const [added, setAdded] = useState(false);
 
   const isOffer = variant === 'offer' && oferta != null;
-  const finalPrice = isOffer ? oferta : dish.price;
   const discountPercentage = isOffer
     ? Math.round(((dish.price - oferta) / dish.price) * 100)
     : 0;
-
-  const handleAdd = () => {
-    onAddToCart?.(dish, quantity);
-    setAdded(true);
-    setTimeout(() => setAdded(false), 1500);
-  };
 
   return (
     <article
@@ -134,74 +123,23 @@ export function DishCard({
         </div>
       </div>
 
-      <div className="space-y-3 p-4 pt-2">
-        <div className="flex items-baseline justify-between">
-          <p className="text-lg font-extrabold text-foreground">
-            {isOffer ? (
-              <>
-                <span className="sr-only">Precio anterior: </span>
-                <s className="mr-2 text-sm font-normal text-muted-foreground">
-                  ${dish.price.toLocaleString('es-CO')}
-                </s>
-                <span className="sr-only">Precio en oferta: </span>
-                <span className="text-primary">
-                  ${oferta.toLocaleString('es-CO')}
-                </span>
-              </>
-            ) : (
-              `$${dish.price.toLocaleString('es-CO')}`
-            )}
-          </p>
-          {quantity > 1 && (
-            <span className="text-xs font-medium text-muted-foreground">
-              Total: ${(finalPrice * quantity).toLocaleString('es-CO')}
-            </span>
+      <div className="p-4 pt-2">
+        <p className="text-lg font-extrabold text-foreground">
+          {isOffer ? (
+            <>
+              <span className="sr-only">Precio anterior: </span>
+              <s className="mr-2 text-sm font-normal text-muted-foreground">
+                ${dish.price.toLocaleString('es-CO')}
+              </s>
+              <span className="sr-only">Precio en oferta: </span>
+              <span className="text-primary">
+                ${oferta.toLocaleString('es-CO')}
+              </span>
+            </>
+          ) : (
+            `$${dish.price.toLocaleString('es-CO')}`
           )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <div
-            role="group"
-            aria-label={`Cantidad de ${dish.name}`}
-            className="flex items-center rounded-xl border border-border bg-background"
-          >
-            <button
-              type="button"
-              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              disabled={quantity <= 1}
-              aria-label="Disminuir cantidad"
-              className="rounded-l-xl px-2.5 py-1.5 text-sm font-bold text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-olive disabled:opacity-40"
-            >
-              −
-            </button>
-            <span
-              aria-live="polite"
-              className="min-w-[1.75rem] text-center text-sm font-semibold text-foreground"
-            >
-              {quantity}
-            </span>
-            <button
-              type="button"
-              onClick={() => setQuantity((q) => q + 1)}
-              aria-label="Aumentar cantidad"
-              className="rounded-r-xl px-2.5 py-1.5 text-sm font-bold text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-olive"
-            >
-              +
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleAdd}
-            className={`flex-1 rounded-xl px-4 py-2 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-olive focus-visible:ring-offset-2 active:scale-95 ${
-              added
-                ? 'bg-brand-green text-brand-carbon'
-                : 'bg-foreground text-background hover:bg-primary hover:text-primary-foreground'
-            }`}
-          >
-            {added ? '¡Agregado!' : 'Agregar'}
-          </button>
-        </div>
+        </p>
       </div>
     </article>
   );

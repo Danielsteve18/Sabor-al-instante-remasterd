@@ -9,119 +9,51 @@
 @import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
+/*
+ * Variante Tailwind para modo claro: se activa cuando <html data-theme="light">.
+ * El modo oscuro es el default (sin clase/atributo extra).
+ */
+@custom-variant light (&:is(html[data-theme="light"] *));
 
 
 /* =========================================================
-   2. VARIABLES DEL TEMA CLARO
-   Exportadas desde Tweakcn
+   2. TEMA OSCURO — DEFAULT (identidad de marca)
+   Fondo brand-night, texto brand-white, acento brand-olive.
+   Es el modo nativo del sitio; se activa sin ningún atributo.
    ========================================================= */
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  color-scheme: dark;
+  /* Tokens shadcn/ui mapeados a la paleta oscura de marca */
+  --background: #0e110d;        /* brand-night  */
+  --foreground: #ffffff;        /* brand-white  */
 
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card: #1f2120;              /* brand-carbon */
+  --card-foreground: #ffffff;
 
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
+  --popover: #1f2120;
+  --popover-foreground: #ffffff;
 
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
+  --primary: #a6a182;           /* brand-olive  */
+  --primary-foreground: #1f2120;/* brand-carbon */
 
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
+  --secondary: #2a2d29;         /* un paso más claro que carbon */
+  --secondary-foreground: #ffffff;
 
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted: #2a2d29;
+  --muted-foreground: #aeb0b4;  /* brand-gray   */
 
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --accent: #2a2d29;
+  --accent-foreground: #a6a182; /* brand-olive  */
 
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: #ff6b7a;       /* brand-error  */
+  --destructive-foreground: #ffffff;
 
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: #ffffff1a;          /* brand-divider */
+  --input: #ffffff26;
+  --ring: #a6a182;              /* brand-olive  */
 
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-
-  /* Barra lateral */
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-
-  /* Tipografía */
-  --font-sans: "Hanken Grotesk", system-ui, -apple-system, sans-serif;
-  --font-serif: Georgia, serif;
-  --font-mono: monospace;
-
-  /* Bordes redondeados */
-  --radius: 0.625rem;
-
-  /* Sombras */
-  --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.1),
-    0 1px 2px -1px hsl(0 0% 0% / 0.1);
-  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.1),
-    0 1px 2px -1px hsl(0 0% 0% / 0.1);
-  --shadow-md: 0 4px 6px -1px hsl(0 0% 0% / 0.1),
-    0 2px 4px -2px hsl(0 0% 0% / 0.1);
-  --shadow-lg: 0 10px 15px -3px hsl(0 0% 0% / 0.1),
-    0 4px 6px -4px hsl(0 0% 0% / 0.1);
-  --shadow-xl: 0 20px 25px -5px hsl(0 0% 0% / 0.1),
-    0 8px 10px -6px hsl(0 0% 0% / 0.1);
-  --shadow-2xl: 0 25px 50px -12px hsl(0 0% 0% / 0.25);
-
-  --tracking-normal: 0em;
-  --spacing: 0.25rem;
-}
-
-
-/* =========================================================
-   3. VARIABLES DEL TEMA OSCURO
-   Exportadas desde Tweakcn
-   ========================================================= */
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-
-  --destructive: oklch(0.704 0.191 22.216);
-
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-
+  /* Gráficos */
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -129,14 +61,14 @@
   --chart-5: oklch(0.645 0.246 16.439);
 
   /* Barra lateral */
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar: #1f2120;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #a6a182;
+  --sidebar-primary-foreground: #1f2120;
+  --sidebar-accent: #2a2d29;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #ffffff1a;
+  --sidebar-ring: #a6a182;
 
   /* Tipografía */
   --font-sans: "Hanken Grotesk", system-ui, -apple-system, sans-serif;
@@ -147,22 +79,120 @@
   --radius: 0.625rem;
 
   /* Sombras */
-  --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.1),
-    0 1px 2px -1px hsl(0 0% 0% / 0.1);
-  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.1),
-    0 1px 2px -1px hsl(0 0% 0% / 0.1);
-  --shadow-md: 0 4px 6px -1px hsl(0 0% 0% / 0.1),
-    0 2px 4px -2px hsl(0 0% 0% / 0.1);
-  --shadow-lg: 0 10px 15px -3px hsl(0 0% 0% / 0.1),
-    0 4px 6px -4px hsl(0 0% 0% / 0.1);
-  --shadow-xl: 0 20px 25px -5px hsl(0 0% 0% / 0.1),
-    0 8px 10px -6px hsl(0 0% 0% / 0.1);
-  --shadow-2xl: 0 25px 50px -12px hsl(0 0% 0% / 0.25);
+  --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.15);
+  --shadow-xs:  0 1px 3px 0px hsl(0 0% 0% / 0.15);
+  --shadow-sm:  0 1px 3px 0px hsl(0 0% 0% / 0.25), 0 1px 2px -1px hsl(0 0% 0% / 0.2);
+  --shadow:     0 1px 3px 0px hsl(0 0% 0% / 0.25), 0 1px 2px -1px hsl(0 0% 0% / 0.2);
+  --shadow-md:  0 4px 6px -1px hsl(0 0% 0% / 0.3),  0 2px 4px -2px hsl(0 0% 0% / 0.2);
+  --shadow-lg:  0 10px 15px -3px hsl(0 0% 0% / 0.3), 0 4px 6px -4px hsl(0 0% 0% / 0.2);
+  --shadow-xl:  0 20px 25px -5px hsl(0 0% 0% / 0.3), 0 8px 10px -6px hsl(0 0% 0% / 0.2);
+  --shadow-2xl: 0 25px 50px -12px hsl(0 0% 0% / 0.5);
 
   --tracking-normal: 0em;
   --spacing: 0.25rem;
+}
+
+
+/* =========================================================
+   3. TEMA CLARO — html[data-theme="light"]
+   Inversión coherente: fondos claros, textos oscuros,
+   el oliva y los tokens de marca se adaptan.
+   La especificidad html[attr] (0-1-1) gana a los bloques :root
+   posteriores de la paleta de marca (0-1-0), que redefinen
+   --brand-*; sin esto el tema claro nunca se aplicaba.
+   ========================================================= */
+
+html[data-theme="light"] {
+  color-scheme: light;
+  /*
+   * CONCEPTO: CARTA DE RESTAURANTE — papel ocre, tinta sepia, oliva dorado.
+   *
+   * Jerarquía de superficies en modo claro (invierte la del oscuro):
+   *   brand-night  → papel ocre #f4eed8   (era el fondo negro; ahora fondo de página)
+   *   brand-carbon → crema tostada #e8dfc4 (era superficie elevada; ahora card/panel)
+   *   brand-white  → carbón #231f14        (era texto blanco; ahora texto principal)
+   *   brand-olive  → oliva dorado #7c6e22  (acento — más oscuro para contraste WCAG AA)
+   *   brand-gray   → sepia #7a6e55         (texto secundario cálido)
+   *   brand-divider→ #c5b89040            (borde visible con calidez)
+   *
+   * Las variables de compatibilidad (--color-light, --text-color, etc.) se
+   * remapean en consecuencia para que los componentes que las consumen vía
+   * var() se adapten sin tocar una sola clase Tailwind.
+   */
+
+  /* Tokens shadcn/ui */
+  --background: #f4eed8;
+  --foreground: #231f14;
+
+  --card: #ede4c8;
+  --card-foreground: #231f14;
+
+  --popover: #ede4c8;
+  --popover-foreground: #231f14;
+
+  --primary: #7c6e22;
+  --primary-foreground: #f4eed8;
+
+  --secondary: #e0d7bc;
+  --secondary-foreground: #231f14;
+
+  --muted: #e0d7bc;
+  --muted-foreground: #7a6e55;
+
+  --accent: #b89a30;
+  --accent-foreground: #231f14;
+
+  --destructive: #a82020;
+  --destructive-foreground: #f4eed8;
+
+  --border: #c5b89040;
+  --input: #c5b89055;
+  --ring: #7c6e22;
+
+  /* Gráficos */
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6  0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+
+  /* Barra lateral */
+  --sidebar: #ede4c8;
+  --sidebar-foreground: #231f14;
+  --sidebar-primary: #7c6e22;
+  --sidebar-primary-foreground: #f4eed8;
+  --sidebar-accent: #e0d7bc;
+  --sidebar-accent-foreground: #231f14;
+  --sidebar-border: #c5b89040;
+  --sidebar-ring: #7c6e22;
+
+  /* Sombras cálidas — como tinta sobre papel */
+  --shadow-2xs: 0 1px 3px 0px hsl(38 40% 15% / 0.08);
+  --shadow-xs:  0 1px 3px 0px hsl(38 40% 15% / 0.08);
+  --shadow-sm:  0 1px 3px 0px hsl(38 40% 15% / 0.14), 0 1px 2px -1px hsl(38 40% 15% / 0.1);
+  --shadow:     0 1px 3px 0px hsl(38 40% 15% / 0.14), 0 1px 2px -1px hsl(38 40% 15% / 0.1);
+  --shadow-md:  0 4px 6px -1px hsl(38 40% 15% / 0.16), 0 2px 4px -2px hsl(38 40% 15% / 0.1);
+  --shadow-lg:  0 10px 15px -3px hsl(38 40% 15% / 0.16), 0 4px 6px -4px hsl(38 40% 15% / 0.1);
+  --shadow-xl:  0 20px 25px -5px hsl(38 40% 15% / 0.16), 0 8px 10px -6px hsl(38 40% 15% / 0.1);
+  --shadow-2xl: 0 25px 50px -12px hsl(38 40% 15% / 0.32);
+
+  /* ── Paleta de marca remapeada al concepto carta ─────────────────────────
+     Cada token mantiene su ROL semántico pero con valores apropiados al
+     modo claro. Los componentes que usan bg-brand-night, text-brand-white,
+     bg-brand-carbon etc. leen estos valores sin cambiar ni una clase.
+     ──────────────────────────────────────────────────────────────────────── */
+  --brand-night:    #f4eed8;   /* fondo de página / hero / secciones anchas */
+  --brand-carbon:   #e8dfc4;   /* superficie elevada: cards, paneles, filtros */
+  --brand-white:    #231f14;   /* texto principal (el "blanco" era texto; ahora es carbón) */
+  --brand-gray:     #7a6e55;   /* texto secundario sepia */
+  --brand-divider:  #c5b89038; /* borde sutil con calidez */
+  --brand-olive:    #7c6e22;   /* acento oliva dorado — contraste WCAG AA sobre papel */
+
+  /* Variables de compatibilidad — deben seguir funcionando con la inversión */
+  --text-color:         #7a6e55;   /* textos secundarios sepia */
+  --color-light:        #231f14;   /* "light" en componentes = el texto oscuro cálido */
+  --color-divider:      #c5b89038;
+  --dark-color-divider: #f4eed8;   /* fondo papel donde antes era brand-night */
 }
 
 
@@ -375,6 +405,19 @@
   ::selection {
     background: color-mix(in srgb, var(--brand-olive) 40%, transparent);
   }
+}
+
+/* ── MODO CLARO: detalles de superficie ────────────────────────────────────
+   Grain de papel ocre sobre el body. Sombra cálida en el header.
+   ─────────────────────────────────────────────────────────────────────── */
+html[data-theme="light"] body {
+  /* Grain de papel muy sutil — refuerza la textura ocre sin imagen externa */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+html[data-theme="light"] header {
+  box-shadow: 0 1px 0 0 #c5b89060, 0 2px 12px 0 hsl(38 40% 15% / 0.08);
 }
 
 /* Quien pide menos movimiento en su sistema no recibe animaciones ni transiciones. */

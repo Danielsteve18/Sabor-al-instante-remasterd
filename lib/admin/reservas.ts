@@ -38,15 +38,18 @@ export function hoyBogota(): string {
   }).format(new Date());
 }
 
-/** "2026-12-09" → "miércoles, 9 de diciembre de 2026". */
+/** "2026-12-09" → "miércoles, 9 de diciembre de 2026". Acepta también ISO timestamp. */
 export function formatearFecha(fecha: string): string {
+  const esISO = fecha.includes("T");
+  const d = new Date(esISO ? fecha : `${fecha}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return fecha;
   return new Intl.DateTimeFormat("es-CO", {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${fecha}T12:00:00Z`));
+    timeZone: esISO ? "America/Bogota" : "UTC",
+  }).format(d);
 }
 
 /** "19:30:00" → "19:30". */

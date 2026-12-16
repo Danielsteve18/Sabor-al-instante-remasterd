@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Fondo circular brand-night -->
+  <circle cx="32" cy="32" r="32" fill="#0e110d"/>
+  <!-- Plato (círculo exterior brand-olive) -->
+  <circle cx="32" cy="32" r="20" stroke="#a6a182" stroke-width="2.5" fill="none"/>
+  <!-- Tapa del plato (arco superior) -->
+  <path d="M 16 30 Q 32 14 48 30" stroke="#a6a182" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- Tenedor (izquierda) -->
+  <line x1="21" y1="20" x2="21" y2="30" stroke="#a6a182" stroke-width="2" stroke-linecap="round"/>
+  <line x1="19" y1="20" x2="19" y2="24" stroke="#a6a182" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="21" y1="20" x2="21" y2="24" stroke="#a6a182" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="23" y1="20" x2="23" y2="24" stroke="#a6a182" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Cuchillo (derecha) -->
+  <line x1="43" y1="20" x2="43" y2="30" stroke="#a6a182" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 43 20 Q 46 23 43 26" stroke="#a6a182" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <!-- Punto de marca brand-olive en el centro -->
+  <circle cx="32" cy="32" r="3" fill="#a6a182"/>
+</svg>

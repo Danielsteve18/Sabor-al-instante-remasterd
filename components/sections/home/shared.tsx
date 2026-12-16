@@ -162,7 +162,7 @@ export function ButtonLink({
   return (
     <Link
       href={href}
-      className={`group/btn inline-flex items-center gap-2 rounded-full px-6 py-4 font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 ${styles}`}
+      className={`group/btn inline-flex items-center gap-2 rounded-full px-6 py-4 font-bold transition duration-300 focus-visible:outline-none focus-visible:ring-2 active:scale-[0.98] ${styles}`}
     >
       {children}
       <span className="transition-transform group-hover/btn:translate-x-1">

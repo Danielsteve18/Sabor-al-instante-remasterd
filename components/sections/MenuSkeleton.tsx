@@ -5,9 +5,9 @@ export function MenuSkeleton() {
       <span className="sr-only">Cargando el menú…</span>
 
       {/* Barra de categorías */}
-      <div className="flex animate-pulse justify-center gap-3 border-y border-[var(--color-divider)] px-[15px] py-3">
+      <div className="flex animate-pulse justify-start gap-3 overflow-hidden border-y border-[var(--color-divider)] px-[15px] py-3 min-[993px]:justify-center">
         {[0, 1, 2, 3].map((c) => (
-          <div key={c} className="h-[52px] w-[150px] rounded-full bg-white/10" />
+          <div key={c} className="h-[52px] w-[150px] shrink-0 rounded-full bg-white/10" />
         ))}
       </div>
 

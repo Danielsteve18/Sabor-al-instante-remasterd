@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { requireUser } from "@/lib/supabase/server";
 import { listarMisReservas, MIN_HORAS_CANCELACION } from "@/lib/reservations/mine";
 import { cancelar } from "./actions";
+import { EmptyState } from "@/components/ui/EmptyState";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "Mis reservas · Sabor al Instante" };
 
@@ -41,7 +43,20 @@ export default async function MisReservasPage({ searchParams }: Props) {
       )}
 
       {reservas.length === 0 ? (
-        <p className="text-muted-foreground">Aún no tienes reservas.</p>
+        <EmptyState
+          tone="light"
+          title="Aún no tienes reservas"
+          action={
+            <Link
+              href="/reservar"
+              className="rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition duration-300 hover:opacity-90 active:scale-[0.98]"
+            >
+              Reservar una mesa
+            </Link>
+          }
+        >
+          Cuando reserves una mesa, la verás aquí.
+        </EmptyState>
       ) : (
         <ul className="flex flex-col gap-3">
           {reservas.map((r) => (

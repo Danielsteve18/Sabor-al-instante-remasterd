@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { listarMensajes, verificarAdmin, type EstadoMensaje } from "@/lib/contact/admin";
 import { MessagesInbox } from "./messages-inbox";
@@ -19,11 +20,14 @@ export default async function AdminMensajesPage({ searchParams }: { searchParams
   const resultado = await listarMensajes({ pagina: 1, tamano: 50, estado });
 
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-10">
-      <header className="flex flex-col gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Panel de administración</p>
-        <h1 className="text-2xl font-bold text-foreground">Bandeja de mensajes</h1>
-        <p className="text-sm text-muted-foreground">Consulta los mensajes enviados desde el formulario de contacto y márcalos como atendidos.</p>
+    <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
+      <Link href="/admin" className="text-sm font-semibold text-primary underline underline-offset-2">← Panel de administración</Link>
+      <header className="rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+        <div className="space-y-1.5">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Operación</p>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Bandeja de mensajes</h1>
+          <p className="text-sm text-muted-foreground">Consulta los mensajes enviados desde el formulario de contacto y márcalos como atendidos.</p>
+        </div>
       </header>
       {!resultado.ok ? (
         <p role="alert" className="rounded-md border border-destructive p-3 text-sm text-destructive">No se pudieron cargar las consultas.</p>

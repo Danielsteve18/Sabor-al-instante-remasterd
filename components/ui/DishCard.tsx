@@ -44,37 +44,38 @@ export function DishCard({
 
   return (
     <article
-      className={`group flex flex-col justify-between overflow-hidden rounded-2xl bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
-        isOffer ? 'border-2 border-[#a6a182]' : 'border border-gray-200'
+      className={`group flex flex-col justify-between overflow-hidden rounded-2xl bg-card shadow-sm transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl ${
+        isOffer ? 'border-2 border-brand-olive' : 'border border-border'
       }`}
     >
       <div>
-        <div className="relative h-48 w-full overflow-hidden bg-[#aeb0b4]">
+        <div className="relative h-48 w-full overflow-hidden bg-muted">
           {dish.image_url ? (
             <Image
               src={dish.image_url}
               alt={`Plato: ${dish.name}`}
               fill
+              sizes="(max-width: 576px) 100vw, (max-width: 992px) 50vw, 380px"
               className="object-cover transition-transform duration-500 group-hover:scale-105"
             />
           ) : (
             <div
               role="img"
               aria-label={`Sin imagen disponible para ${dish.name}`}
-              className="flex h-full items-center justify-center text-sm font-medium text-[#1f2120]"
+              className="flex h-full items-center justify-center text-sm font-medium text-foreground"
             >
               Sin imagen
             </div>
           )}
 
           {isOffer && (
-            <span className="absolute left-3 top-3 rounded-full bg-[#a6a182] px-3 py-1 text-xs font-extrabold tracking-wide text-[#1f2120] shadow-sm">
+            <span className="absolute left-3 top-3 rounded-full bg-brand-olive px-3 py-1 text-xs font-extrabold tracking-wide text-brand-carbon shadow-sm">
               OFERTA -{discountPercentage}%
             </span>
           )}
 
           {dish.categories?.name && (
-            <span className="absolute bottom-3 left-3 rounded-md bg-[#1f2120]/85 px-2.5 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
+            <span className="absolute bottom-3 left-3 rounded-md bg-foreground/85 px-2.5 py-0.5 text-xs font-medium text-background backdrop-blur-sm">
               {dish.categories.name}
             </span>
           )}
@@ -84,16 +85,16 @@ export function DishCard({
             onClick={() => setIsFavorite(!isFavorite)}
             aria-pressed={isFavorite}
             aria-label={isFavorite ? 'Quitar de favoritos' : 'Guardar en favoritos'}
-            className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-[#1f2120] shadow-sm transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f2120] focus-visible:ring-offset-2 active:scale-95"
+            className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-card/95 text-foreground shadow-sm transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-olive focus-visible:ring-offset-2 active:scale-95"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
-              fill={isFavorite ? '#dc2626' : 'none'}
-              stroke={isFavorite ? '#dc2626' : 'currentColor'}
+              fill={isFavorite ? 'currentColor' : 'none'}
+              stroke="currentColor"
               strokeWidth="2"
               aria-hidden="true"
-              className="h-5 w-5 transition-colors"
+              className={`h-5 w-5 transition-colors ${isFavorite ? 'text-destructive' : ''}`}
             >
               <path
                 strokeLinecap="round"
@@ -105,14 +106,14 @@ export function DishCard({
         </div>
 
         <div className="space-y-2 p-4 pb-2">
-          <h3 className="text-lg font-bold text-[#1f2120] transition-colors group-hover:text-[#6b674f]">
+          <h3 className="text-lg font-bold text-foreground transition-colors group-hover:text-primary">
             {dish.name}
           </h3>
 
           {dish.description && (
             <div>
               <p
-                className={`text-sm text-gray-700 transition-all ${
+                className={`text-sm text-muted-foreground transition-all ${
                   isExpanded ? '' : 'line-clamp-2'
                 }`}
               >
@@ -123,7 +124,7 @@ export function DishCard({
                   type="button"
                   onClick={() => setIsExpanded(!isExpanded)}
                   aria-expanded={isExpanded}
-                  className="mt-1 rounded text-xs font-semibold text-[#5c5843] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f2120]"
+                  className="mt-1 rounded text-xs font-semibold text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-olive"
                 >
                   {isExpanded ? 'Ver menos' : 'Ver más'}
                 </button>
@@ -135,15 +136,15 @@ export function DishCard({
 
       <div className="space-y-3 p-4 pt-2">
         <div className="flex items-baseline justify-between">
-          <p className="text-lg font-extrabold text-[#1f2120]">
+          <p className="text-lg font-extrabold text-foreground">
             {isOffer ? (
               <>
                 <span className="sr-only">Precio anterior: </span>
-                <s className="mr-2 text-sm font-normal text-gray-500">
+                <s className="mr-2 text-sm font-normal text-muted-foreground">
                   ${dish.price.toLocaleString('es-CO')}
                 </s>
                 <span className="sr-only">Precio en oferta: </span>
-                <span className="text-[#5c5843]">
+                <span className="text-primary">
                   ${oferta.toLocaleString('es-CO')}
                 </span>
               </>
@@ -152,7 +153,7 @@ export function DishCard({
             )}
           </p>
           {quantity > 1 && (
-            <span className="text-xs font-medium text-gray-600">
+            <span className="text-xs font-medium text-muted-foreground">
               Total: ${(finalPrice * quantity).toLocaleString('es-CO')}
             </span>
           )}
@@ -162,20 +163,20 @@ export function DishCard({
           <div
             role="group"
             aria-label={`Cantidad de ${dish.name}`}
-            className="flex items-center rounded-xl border border-gray-300 bg-gray-50"
+            className="flex items-center rounded-xl border border-border bg-background"
           >
             <button
               type="button"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
               disabled={quantity <= 1}
               aria-label="Disminuir cantidad"
-              className="rounded-l-xl px-2.5 py-1.5 text-sm font-bold text-[#1f2120] transition hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f2120] disabled:opacity-40"
+              className="rounded-l-xl px-2.5 py-1.5 text-sm font-bold text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-olive disabled:opacity-40"
             >
               −
             </button>
             <span
               aria-live="polite"
-              className="min-w-[1.75rem] text-center text-sm font-semibold text-[#1f2120]"
+              className="min-w-[1.75rem] text-center text-sm font-semibold text-foreground"
             >
               {quantity}
             </span>
@@ -183,7 +184,7 @@ export function DishCard({
               type="button"
               onClick={() => setQuantity((q) => q + 1)}
               aria-label="Aumentar cantidad"
-              className="rounded-r-xl px-2.5 py-1.5 text-sm font-bold text-[#1f2120] transition hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f2120]"
+              className="rounded-r-xl px-2.5 py-1.5 text-sm font-bold text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-olive"
             >
               +
             </button>
@@ -192,8 +193,10 @@ export function DishCard({
           <button
             type="button"
             onClick={handleAdd}
-            className={`flex-1 rounded-xl px-4 py-2 text-sm font-semibold text-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f2120] focus-visible:ring-offset-2 active:scale-95 ${
-              added ? 'bg-emerald-700' : 'bg-[#1f2120] hover:bg-[#383b39]'
+            className={`flex-1 rounded-xl px-4 py-2 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-olive focus-visible:ring-offset-2 active:scale-95 ${
+              added
+                ? 'bg-brand-green text-brand-carbon'
+                : 'bg-foreground text-background hover:bg-primary hover:text-primary-foreground'
             }`}
           >
             {added ? '¡Agregado!' : 'Agregar'}

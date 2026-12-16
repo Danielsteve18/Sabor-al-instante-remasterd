@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Categoria } from "@/types/menu";
+import { IconX } from "@/components/ui/Icons";
 
 interface MenuFiltersProps {
   categorias: Categoria[];
@@ -41,14 +42,14 @@ export function MenuFilters({ categorias }: MenuFiltersProps) {
 
   return (
     <section aria-label="Filtros del menú" className="mx-auto max-w-[1200px] px-[15px] pt-10">
-      <div className="flex flex-col gap-4 rounded-[20px] border border-[var(--color-divider)] bg-[var(--color-secondary)] p-5 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-4 rounded-[20px] border border-[var(--color-divider)] bg-[var(--brand-carbon)] p-5 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => updateUrlParams("category", "todas")}
             className={`rounded-full px-4 py-2 text-sm font-bold transition-colors ${
               currentCategory === "todas"
-                ? "bg-[var(--color-primary)] text-[var(--color-light)]"
+                ? "bg-[var(--brand-olive)] text-[var(--brand-carbon)]"
                 : "border border-[var(--color-divider)] bg-[var(--dark-color-divider)] text-[var(--text-color)] hover:text-[var(--color-light)]"
             }`}
           >
@@ -63,7 +64,7 @@ export function MenuFilters({ categorias }: MenuFiltersProps) {
                 onClick={() => updateUrlParams("category", categoria.slug)}
                 className={`rounded-full px-4 py-2 text-sm font-bold transition-colors ${
                   isActive
-                    ? "bg-[var(--color-primary)] text-[var(--color-light)]"
+                    ? "bg-[var(--brand-olive)] text-[var(--brand-carbon)]"
                     : "border border-[var(--color-divider)] bg-[var(--dark-color-divider)] text-[var(--text-color)] hover:text-[var(--color-light)]"
                 }`}
               >
@@ -80,16 +81,16 @@ export function MenuFilters({ categorias }: MenuFiltersProps) {
             onChange={(e) => setSearchTerm(e.currentTarget.value)}
             placeholder="Buscar plato por nombre..."
             aria-label="Buscar plato por nombre"
-            className="w-full rounded-full border border-[var(--color-divider)] bg-[var(--dark-color-divider)] px-4 py-2.5 pr-9 text-sm text-[var(--color-light)] placeholder-[var(--text-color)] focus:border-[var(--color-primary)] focus:outline-none"
+            className="w-full rounded-full border border-[var(--color-divider)] bg-[var(--dark-color-divider)] px-4 py-2.5 pr-9 text-sm text-[var(--color-light)] placeholder-[var(--text-color)] focus:border-[var(--brand-olive)] focus:outline-none"
           />
-          {searchTerm && (
+                    {searchTerm && (
             <button
               type="button"
               onClick={() => setSearchTerm("")}
               aria-label="Limpiar búsqueda"
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-[var(--text-color)] hover:text-[var(--color-light)]"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded px-1 text-sm text-[var(--text-color)] hover:text-[var(--color-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-olive)]"
             >
-              ✕
+              <IconX className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
         </div>

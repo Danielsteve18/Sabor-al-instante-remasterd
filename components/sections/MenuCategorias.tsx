@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { IconUtensils } from "@/components/ui/Icons";
 import type { Categoria } from "@/types/menu";
 
 export type CategoriaConImagen = Categoria & {
@@ -26,7 +27,7 @@ export function MenuCategorias({
           <li key={categoria.id} className="shrink-0">
             <a
               href={`#${categoria.slug}`}
-              className="group flex items-center gap-3 rounded-full border border-[var(--color-divider)] bg-[var(--color-secondary)] py-[6px] pl-[6px] pr-5 no-underline transition-colors duration-300 hover:border-[var(--color-primary)]"
+              className="group flex items-center gap-3 rounded-full border border-[var(--color-divider)] bg-[var(--brand-carbon)] py-[6px] pl-[6px] pr-5 no-underline transition-colors duration-300 hover:border-[var(--brand-olive)]"
             >
               <span className="relative block h-10 w-10 overflow-hidden rounded-full bg-[var(--dark-color-divider)]">
                 {categoria.image ? (
@@ -41,13 +42,13 @@ export function MenuCategorias({
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="flex h-full w-full items-center justify-center text-sm text-[var(--color-primary)]"
+                    className="flex h-full w-full items-center justify-center text-sm text-[var(--brand-olive)]"
                   >
-                    <i className="fa-solid fa-utensils" />
+                    <IconUtensils />
                   </span>
                 )}
               </span>
-              <span className="text-[15px] font-semibold text-[var(--color-light)] transition-colors duration-300 group-hover:text-[var(--color-primary)]">
+              <span className="text-[15px] font-semibold text-[var(--color-light)] transition-colors duration-300 group-hover:text-[var(--brand-olive)]">
                 {categoria.name}
               </span>
               <span className="text-xs font-bold text-[var(--text-color)]">

@@ -12,7 +12,7 @@ export default function ContactoPage() {
     <main className="min-h-screen bg-[var(--dark-color-divider)]">
       <section className="px-[15px] pb-10 pt-16 md:pb-16 md:pt-24">
         <div className="mx-auto max-w-[1200px]">
-          <span className="mb-2 inline-block text-xs font-extrabold uppercase tracking-[1px] text-[var(--color-primary)]">
+          <span className="mb-2 inline-block text-xs font-extrabold uppercase tracking-[1px] text-[var(--brand-olive)]">
             Contáctanos
           </span>
           <h1 className="mb-3 text-3xl font-extrabold uppercase tracking-[-0.5px] text-[var(--color-light)] md:text-5xl">
@@ -54,11 +54,11 @@ export default function ContactoPage() {
               </li>
               <li>
                 <p className="font-bold uppercase tracking-[0.5px] text-[var(--color-light)]">Teléfono</p>
-                <p className="mt-1"><a href="tel:+573000000000" className="transition-colors hover:text-[var(--color-primary)]">+57 300 000 0000</a></p>
+                <p className="mt-1"><a href="tel:+573000000000" className="transition-colors hover:text-[var(--brand-olive)]">+57 300 000 0000</a></p>
               </li>
               <li>
                 <p className="font-bold uppercase tracking-[0.5px] text-[var(--color-light)]">Correo electrónico</p>
-                <p className="mt-1 break-words"><a href="mailto:contacto@saboralinstante.com" className="transition-colors hover:text-[var(--color-primary)]">contacto@saboralinstante.com</a></p>
+                <p className="mt-1 break-words"><a href="mailto:contacto@saboralinstante.com" className="transition-colors hover:text-[var(--brand-olive)]">contacto@saboralinstante.com</a></p>
               </li>
               <li>
                 <p className="font-bold uppercase tracking-[0.5px] text-[var(--color-light)]">Horario de atención</p>

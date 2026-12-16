@@ -89,23 +89,24 @@ export const CloseIcon = () => (
   </Icon>
 );
 
+export type AdminNavGroup = "Resumen" | "Catálogo" | "Operación" | "Contenido" | "Sistema";
+
 export type AdminNavItem = {
   label: string;
   href: string;
   icon: ReactNode;
-  /** Sección aún sin página: se muestra deshabilitada con la etiqueta "Pronto". */
-  soon?: boolean;
+  group: AdminNavGroup;
+  /** Clave para badges con conteo (pendientes/nuevos). Opcional. */
+  badge?: "reservasPendientes" | "mensajesNuevos";
 };
 
-/**
- * Navegación del panel. Cuando una sección nueva tenga página (RF-16 a RF-20),
- * se quita `soon: true` y listo: el resto del layout no cambia.
- */
 export const ADMIN_NAV: AdminNavItem[] = [
-  { label: "Resumen", href: "/admin", icon: <DashboardIcon /> },
-  { label: "Platos", href: "/admin/platos", icon: <ImageIcon /> },
-  { label: "Reservas", href: "/admin/reservas", icon: <CalendarIcon />, soon: true },
-  { label: "Mensajes", href: "/admin/mensajes", icon: <MailIcon />, soon: true },
-  { label: "Testimonios y blog", href: "/admin/contenido", icon: <MessageIcon />, soon: true },
-  { label: "Usuarios", href: "/admin/usuarios", icon: <UsersIcon />, soon: true },
+  { label: "Resumen", href: "/admin", icon: <DashboardIcon />, group: "Resumen" },
+  { label: "Platos", href: "/admin/platos", icon: <ImageIcon />, group: "Catálogo" },
+  { label: "Categorías", href: "/admin/categorias", icon: <DashboardIcon />, group: "Catálogo" },
+  { label: "Reservas", href: "/admin/reservas", icon: <CalendarIcon />, group: "Operación", badge: "reservasPendientes" },
+  { label: "Mensajes", href: "/admin/mensajes", icon: <MailIcon />, group: "Operación", badge: "mensajesNuevos" },
+  { label: "Blog", href: "/admin/posts", icon: <MessageIcon />, group: "Contenido" },
+  { label: "Testimonios", href: "/admin/testimonios", icon: <UsersIcon />, group: "Contenido" },
+  { label: "Usuarios", href: "/admin/usuarios", icon: <UsersIcon />, group: "Sistema" },
 ];

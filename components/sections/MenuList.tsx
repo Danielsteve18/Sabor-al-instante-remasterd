@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { IconArrowRight } from "@/components/ui/Icons";
 import { getCategorias, getPlatos } from "@/lib/data/menu";
 import { DishCard } from "@/components/ui/DishCard";
 import { MenuCategorias } from "@/components/sections/MenuCategorias";
 import { MenuFilters } from "@/components/menu/filters";
 import type { Categoria, Plato } from "@/types/menu";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type MenuListProps = {
   category?: string;
@@ -53,11 +55,13 @@ export async function MenuList({ category = "todas", q = "" }: MenuListProps) {
     return (
       <>
         <MenuFilters categorias={categorias} />
-        <p className="mx-auto max-w-[1200px] px-[15px] py-[100px] text-center text-lg text-[var(--text-color)]">
-          {hayFiltro
-            ? "No encontramos platos con esos filtros. Prueba otra categoría o búsqueda."
-            : "Por ahora no hay platos disponibles. ¡Vuelve pronto!"}
-        </p>
+        <div className="mx-auto max-w-[1200px] px-[15px] py-[80px]">
+          <EmptyState title={hayFiltro ? "Sin resultados" : "Menú en preparación"}>
+            {hayFiltro
+              ? "No encontramos platos con esos filtros. Prueba otra categoría o búsqueda."
+              : "Por ahora no hay platos disponibles. ¡Vuelve pronto!"}
+          </EmptyState>
+        </div>
       </>
     );
   }
@@ -77,7 +81,7 @@ export async function MenuList({ category = "todas", q = "" }: MenuListProps) {
           <div className="mx-auto max-w-[1200px]">
             <header className="mb-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-[var(--color-divider)] pb-6">
               <div className="flex flex-col gap-2">
-                <span className="flex items-center gap-[10px] text-sm font-extrabold uppercase tracking-[1px] text-[var(--color-primary)] before:block before:h-2 before:w-2 before:rounded-full before:bg-[var(--color-primary)] before:content-['']">
+                <span className="flex items-center gap-[10px] text-sm font-extrabold uppercase tracking-[1px] text-[var(--brand-olive)] before:block before:h-2 before:w-2 before:rounded-full before:bg-[var(--brand-olive)] before:content-['']">
                   Menú &amp; precios
                 </span>
                 <h2
@@ -102,19 +106,19 @@ export async function MenuList({ category = "todas", q = "" }: MenuListProps) {
       ))}
 
       <section className="px-[15px] pb-[80px] pt-[20px] min-[993px]:pb-[110px]">
-        <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-5 rounded-[24px] border border-[var(--color-divider)] bg-[var(--color-secondary)] px-6 py-12 text-center">
+        <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-5 rounded-[24px] border border-[var(--color-divider)] bg-[var(--brand-carbon)] px-6 py-12 text-center">
           <h2 className="max-w-[640px] text-[28px] font-extrabold uppercase leading-[1.1] tracking-[-1px] text-[var(--color-light)] min-[993px]:text-[36px]">
-            ¿Listo para probar <span className="text-[var(--color-primary)]">sabores frescos?</span>
+            ¿Listo para probar <span className="text-[var(--brand-olive)]">sabores frescos?</span>
           </h2>
           <p className="max-w-[520px] text-base text-[var(--text-color)]">
             Reserva tu mesa y disfruta de nuestros platos en el momento.
           </p>
           <Link
             href="/reservar"
-            className="flex items-center gap-[10px] rounded-full bg-[var(--color-primary)] px-[25px] py-[17px] text-base font-bold text-[var(--color-light)] no-underline transition-colors duration-300 hover:bg-[var(--color-light)] hover:text-[var(--dark-color-divider)]"
+            className="flex items-center gap-[10px] rounded-full bg-[var(--brand-olive)] px-[25px] py-[17px] text-base font-bold text-[var(--brand-carbon)] no-underline transition duration-300 active:scale-[0.98] hover:bg-[var(--color-light)] hover:text-[var(--dark-color-divider)]"
           >
             Reserva una mesa
-            <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+            <IconArrowRight />
           </Link>
         </div>
       </section>

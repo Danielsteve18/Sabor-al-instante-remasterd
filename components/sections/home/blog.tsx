@@ -71,7 +71,7 @@ function PostCardContent({ post }: { post: PostItem }) {
           alt=""
           fill
           sizes="(max-width: 576px) 90vw, (max-width: 992px) 45vw, 380px"
-          className="object-cover transition-transform duration-700 group-hover:scale-110"
+          className="object-cover transition-transform duration-500 group-hover:scale-110"
         />
         <div
           aria-hidden="true"
@@ -102,7 +102,7 @@ function PostCardContent({ post }: { post: PostItem }) {
 }
 
 const CARD_CLASS =
-  "group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-brand-divider bg-brand-night shadow-lg transition-all duration-300";
+  "group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-brand-divider bg-brand-night shadow-lg transition-[transform,box-shadow,border-color] duration-300";
 
 export async function Blog() {
   let posts: PostItem[] = [];

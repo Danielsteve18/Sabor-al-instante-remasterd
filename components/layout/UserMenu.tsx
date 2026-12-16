@@ -97,7 +97,7 @@ export function UserMenu({ profile }: { profile: Profile }) {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-[calc(100%+8px)] z-50 min-w-[200px] overflow-hidden rounded-xl border border-brand-divider bg-card shadow-lg animate-fade-up"
+          className="absolute left-0 right-auto top-[calc(100%+8px)] z-50 min-w-[200px] overflow-hidden rounded-xl border border-brand-divider bg-card shadow-lg animate-fade-up sm:left-auto sm:right-0"
         >
           {/* Nombre o email */}
           {profile?.full_name && (

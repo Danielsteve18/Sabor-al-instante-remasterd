@@ -7,7 +7,7 @@ export function ReservationsChart({ serie, rango }: Props) {
   const total = serie.reduce((acc, p) => acc + p.reservas, 0);
 
   return (
-    <section className="rounded-lg border border-border bg-card p-5 text-card-foreground">
+    <section className="min-w-0 overflow-hidden rounded-lg border border-border bg-card p-5 text-card-foreground">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold">Reservas por día</h2>

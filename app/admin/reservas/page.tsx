@@ -146,53 +146,89 @@ async function Contenido({ searchParams }: { searchParams: SearchParams }) {
           No hay reservas con estos filtros. Prueba con otra fecha o quita alguno.
         </EmptyState>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-border bg-muted/60 text-muted-foreground">
-                <th scope="col" className="px-4 py-3 font-semibold">Fecha / Hora</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Cliente</th>
-                <th scope="col" className="hidden px-4 py-3 font-semibold sm:table-cell">Personas</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Estado</th>
-                <th scope="col" className="px-4 py-3 text-right font-semibold">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {reservas.map((r) => {
-                const nombre = r.guest_name || (r.user_id ? nombres.get(r.user_id) : "") || "Sin nombre";
-                return (
-                  <tr key={r.id} className="border-b border-border bg-card text-card-foreground transition-colors last:border-0 hover:bg-muted/30">
-                    <td className="px-4 py-3">
-                      <p className="font-semibold">{formatearHora(r.reserved_time)}</p>
+        <>
+          <div className="space-y-3 sm:hidden">
+            {reservas.map((r) => {
+              const nombre = r.guest_name || (r.user_id ? nombres.get(r.user_id) : "") || "Sin nombre";
+              return (
+                <article key={r.id} className="rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-base font-semibold text-foreground">{formatearHora(r.reserved_time)}</p>
                       <p className="text-xs text-muted-foreground">{formatearFecha(r.reserved_date)}</p>
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="font-medium">{nombre}</p>
-                      {!r.user_id && <p className="text-xs text-muted-foreground">Invitado</p>}
-                    </td>
-                    <td className="hidden px-4 py-3 tabular-nums sm:table-cell">
-                      {r.people} {r.people === 1 ? "persona" : "personas"}
-                    </td>
-                    <td className="px-4 py-3">
-                      <EstadoBadge status={r.status as ReservationStatus} />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap items-center justify-end gap-3">
-                        <Link
-                          href={`/admin/reservas/${r.id}?volver=${encodeURIComponent(volver)}`}
-                          className="text-xs font-semibold text-primary underline underline-offset-2 hover:no-underline"
-                        >
-                          Ver
-                        </Link>
-                        <ReservaAcciones id={r.id} status={r.status as ReservationStatus} volver={volver} />
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                    </div>
+                    <EstadoBadge status={r.status as ReservationStatus} />
+                  </div>
+
+                  <div className="mt-3 space-y-1 text-sm">
+                    <p className="font-medium text-foreground">{nombre}</p>
+                    <p className="text-muted-foreground">
+                      {r.people} {r.people === 1 ? "persona" : "personas"}{!r.user_id ? " · Invitado" : ""}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-border pt-3">
+                    <Link
+                      href={`/admin/reservas/${r.id}?volver=${encodeURIComponent(volver)}`}
+                      className="text-sm font-semibold text-primary underline underline-offset-2 hover:no-underline"
+                    >
+                      Ver detalle
+                    </Link>
+                    <ReservaAcciones id={r.id} status={r.status as ReservationStatus} volver={volver} />
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <div className="hidden overflow-x-auto rounded-xl border border-border sm:block">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-border bg-muted/60 text-muted-foreground">
+                  <th scope="col" className="px-4 py-3 font-semibold">Fecha / Hora</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Cliente</th>
+                  <th scope="col" className="hidden px-4 py-3 font-semibold sm:table-cell">Personas</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Estado</th>
+                  <th scope="col" className="px-4 py-3 text-right font-semibold">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {reservas.map((r) => {
+                  const nombre = r.guest_name || (r.user_id ? nombres.get(r.user_id) : "") || "Sin nombre";
+                  return (
+                    <tr key={r.id} className="border-b border-border bg-card text-card-foreground transition-colors last:border-0 hover:bg-muted/30">
+                      <td className="px-4 py-3">
+                        <p className="font-semibold">{formatearHora(r.reserved_time)}</p>
+                        <p className="text-xs text-muted-foreground">{formatearFecha(r.reserved_date)}</p>
+                      </td>
+                      <td className="px-4 py-3">
+                        <p className="font-medium">{nombre}</p>
+                        {!r.user_id && <p className="text-xs text-muted-foreground">Invitado</p>}
+                      </td>
+                      <td className="hidden px-4 py-3 tabular-nums sm:table-cell">
+                        {r.people} {r.people === 1 ? "persona" : "personas"}
+                      </td>
+                      <td className="px-4 py-3">
+                        <EstadoBadge status={r.status as ReservationStatus} />
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex flex-wrap items-center justify-end gap-3">
+                          <Link
+                            href={`/admin/reservas/${r.id}?volver=${encodeURIComponent(volver)}`}
+                            className="text-xs font-semibold text-primary underline underline-offset-2 hover:no-underline"
+                          >
+                            Ver
+                          </Link>
+                          <ReservaAcciones id={r.id} status={r.status as ReservationStatus} volver={volver} />
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </>
   );

@@ -28,7 +28,7 @@ async function cambiarEstado(formData: FormData, nuevo: Destino) {
 
   const role = await getCurrentRole();
   if (!role) redirect("/login?next=/admin/reservas");
-  if (role !== "admin") redirect(conAviso(volver, "error", "permiso"));
+  if (role !== "admin" && role !== "staff") redirect(conAviso(volver, "error", "permiso"));
   if (!Number.isInteger(id) || id <= 0) redirect(conAviso(volver, "error", "fallo"));
 
   // Confirmar solo desde pendiente; cancelar desde pendiente o confirmada.

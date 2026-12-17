@@ -63,7 +63,7 @@ export const getProfile = cache(async () => {
     .select("id, full_name, role")
     .eq("id", user.id)
     .single();
-  return data as { id: string; full_name: string | null; role: "cliente" | "admin" } | null;
+  return data as { id: string; full_name: string | null; role: "cliente" | "staff" | "admin" } | null;
 });
 
 /** Exige sesión: si no hay, redirige a /login conservando el destino. */
@@ -73,10 +73,30 @@ export async function requireUser(destino: string) {
   return user;
 }
 
-/** Exige rol admin: sin sesión va a /login; con sesión pero sin permiso va al inicio. */
+/** true si el rol puede usar el panel: staff o admin. */
+export function esPersonal(role: string | null | undefined): role is "staff" | "admin" {
+  return role === "staff" || role === "admin";
+}
+
+/**
+ * Exige rol staff o admin (panel). Sin sesión va a /login; con sesión pero sin permiso va al inicio.
+ * La base de datos lo vuelve a exigir con is_staff() en RLS.
+ */
+export async function requireStaff(destino: string) {
+  await requireUser(destino);
+  const profile = await getProfile();
+  if (!profile || !esPersonal(profile.role)) redirect("/");
+  return { ...profile, role: profile.role };
+}
+
+/**
+ * Exige rol admin (usuarios y roles). Sin sesión va a /login; un staff vuelve al Resumen del panel;
+ * cualquier otro rol, al inicio.
+ */
 export async function requireAdmin(destino: string) {
   await requireUser(destino);
   const profile = await getProfile();
+  if (profile?.role === "staff") redirect("/admin");
   if (profile?.role !== "admin") redirect("/");
   return profile;
 }

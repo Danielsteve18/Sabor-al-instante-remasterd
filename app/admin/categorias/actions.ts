@@ -19,9 +19,10 @@ const NOMBRE_MIN = 2;
 const NOMBRE_MAX = 60;
 const ERROR_GENERAL = "No pudimos guardar los cambios. Intenta de nuevo.";
 
-/** Devuelve el cliente solo si hay un admin con sesión (la base de datos lo exige igual por RLS). */
+/** Devuelve el cliente solo si hay un staff o admin con sesión (la base de datos lo exige igual por RLS). */
 async function clienteAdmin(): Promise<Supabase | null> {
-  return (await getCurrentRole()) === "admin" ? createClient() : null;
+  const role = await getCurrentRole();
+  return role === "admin" || role === "staff" ? createClient() : null;
 }
 
 function leerCampos(formData: FormData) {

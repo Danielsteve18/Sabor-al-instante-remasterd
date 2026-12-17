@@ -11,6 +11,8 @@ const GRUPOS: AdminNavGroup[] = ["Resumen", "Catálogo", "Operación", "Contenid
 
 type AdminShellProps = {
   userName: string;
+  /** Rol de quien usa el panel. Staff no ve las secciones marcadas `soloAdmin`. */
+  role: "staff" | "admin";
   /** Botón de cerrar sesión (viene del servidor para reutilizar `LogoutButton`). */
   logout: ReactNode;
   children: ReactNode;
@@ -35,7 +37,8 @@ const LINK_BASE =
  * barra superior con menú tipo cajón. Usa los tokens semánticos `sidebar-*` (cambian con el tema)
  * y el oliva de marca solo como indicador de la sección activa.
  */
-export function AdminShell({ userName, logout, children, badges = {} }: AdminShellProps) {
+export function AdminShell({ userName, role, logout, children, badges = {} }: AdminShellProps) {
+  const nav = ADMIN_NAV.filter((i) => role === "admin" || !i.soloAdmin);
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const openButton = useRef<HTMLButtonElement>(null);
@@ -139,7 +142,7 @@ export function AdminShell({ userName, logout, children, badges = {} }: AdminShe
 
         <nav aria-label="Administración" className="flex-1 overflow-y-auto px-3 py-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {GRUPOS.map((grupo) => {
-            const items = ADMIN_NAV.filter((i) => i.group === grupo);
+            const items = nav.filter((i) => i.group === grupo);
             if (items.length === 0) return null;
             return (
               <div key={grupo} className="mb-5">
@@ -206,7 +209,7 @@ export function AdminShell({ userName, logout, children, badges = {} }: AdminShe
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{userName}</p>
-              <p className="text-xs text-muted-foreground">Administrador</p>
+              <p className="text-xs text-muted-foreground">{role === "admin" ? "Administrador" : "Staff"}</p>
             </div>
           </div>
           {logout}

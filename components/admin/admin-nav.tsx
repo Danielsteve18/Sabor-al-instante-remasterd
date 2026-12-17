@@ -105,6 +105,8 @@ export type AdminNavItem = {
   group: AdminNavGroup;
   /** Clave para badges con conteo (pendientes/nuevos). Opcional. */
   badge?: "reservasPendientes" | "mensajesNuevos";
+  /** Solo lo ve el rol admin (staff no). */
+  soloAdmin?: boolean;
 };
 
 export const ADMIN_NAV: AdminNavItem[] = [
@@ -116,5 +118,5 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { label: "Mensajes", href: "/admin/mensajes", icon: <MailIcon />, group: "Operación", badge: "mensajesNuevos" },
   { label: "Blog", href: "/admin/posts", icon: <MessageIcon />, group: "Contenido" },
   { label: "Testimonios", href: "/admin/testimonios", icon: <UsersIcon />, group: "Contenido" },
-  { label: "Usuarios", href: "/admin/usuarios", icon: <UsersIcon />, group: "Sistema" },
+  { label: "Usuarios", href: "/admin/usuarios", icon: <UsersIcon />, group: "Sistema", soloAdmin: true },
 ];

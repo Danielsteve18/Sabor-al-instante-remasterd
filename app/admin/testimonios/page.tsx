@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { requireAdmin } from "@/lib/supabase/server";
+import { requireStaff } from "@/lib/supabase/server";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { AprobacionTestimonio } from "@/components/admin/AprobacionTestimonio";
 import { formatearCreada } from "@/lib/admin/reservas";
@@ -22,7 +22,7 @@ export default async function AdminTestimoniosPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireAdmin("/admin/testimonios");
+  await requireStaff("/admin/testimonios");
   const params = await searchParams;
   const estadoParam = String(params.estado ?? "");
   const supabase = await createClient();

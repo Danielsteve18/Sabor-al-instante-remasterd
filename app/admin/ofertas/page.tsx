@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireAdmin } from "@/lib/supabase/server";
+import { requireStaff } from "@/lib/supabase/server";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { OfertaCrearForm } from "@/components/admin/OfertaCrearForm";
 import { OfertaAcciones } from "@/components/admin/OfertaAcciones";
@@ -33,7 +33,7 @@ export default async function AdminOfertasPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireAdmin("/admin/ofertas");
+  await requireStaff("/admin/ofertas");
   const params = await searchParams;
   const verPasadas = params.ver === "pasadas";
 

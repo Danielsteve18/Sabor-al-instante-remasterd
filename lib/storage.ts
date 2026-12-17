@@ -21,7 +21,7 @@ export function validarImagen(file: File | null): string | null {
 
 /**
  * Sube la imagen al bucket público y guarda su URL pública en dishes.image_url.
- * Solo admin: se verifica aquí y también en las políticas de Storage y RLS.
+ * Solo staff o admin: se verifica aquí y también en las políticas de Storage y RLS.
  */
 export async function subirImagenPlato(dishId: number, file: File | null): Promise<ResultadoSubida> {
   const errorValidacion = validarImagen(file);
@@ -35,7 +35,7 @@ export async function subirImagenPlato(dishId: number, file: File | null): Promi
   if (!user) return { ok: false, error: "Inicia sesión como administrador." };
 
   const { data: perfil } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-  if (perfil?.role !== "admin") return { ok: false, error: "Solo un administrador puede subir imágenes." };
+  if (perfil?.role !== "admin" && perfil?.role !== "staff") return { ok: false, error: "Solo el personal del restaurante puede subir imágenes." };
 
   // Nombre único: evita sobrescribir y que el navegador muestre una versión vieja en caché.
   const ruta = `platos/${dishId}-${Date.now()}.${TIPOS_PERMITIDOS[file.type]}`;

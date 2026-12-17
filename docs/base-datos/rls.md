@@ -12,17 +12,21 @@ Las funciones son `security definer` con `search_path` vacío, para que las pol�
 
 ## Matriz de permisos
 
+Desde `0014_permisos_staff.sql` (SAB-63), "staff" quiere decir staff o admin (`is_staff()`).
+
 | Tabla | SELECT | INSERT | UPDATE | DELETE |
 | -- | -- | -- | -- | -- |
-| profiles | propio / admin | propio (rol `cliente`) | propio sin cambiar el rol / admin | admin |
-| categories | público (`active`) / admin | admin | admin | admin |
-| dishes | público | admin | admin | admin |
-| daily_offers | público (`active`) / admin | admin | admin | admin |
+| profiles | propio / staff | propio (rol `cliente`) | propio sin cambiar el rol / admin | admin |
+| categories | público (`active`) / staff | staff | staff | staff |
+| dishes | público | staff | staff | staff |
+| daily_offers | público (`active`) / staff | staff | staff | staff |
 | schedule | público | admin | admin | admin |
-| reservations | propio / admin | autenticado (a su nombre) | admin / propio (cancelar si está pendiente) | admin |
-| contact_messages | admin | autenticado | admin | admin |
-| testimonials | público (`approved`), propios y admin | admin | admin | admin |
-| posts | público (`published`) / admin | admin | admin | admin |
+| reservation_settings | público | — | admin | — |
+| reservations | propio / staff | autenticado (a su nombre) | staff / propio (cancelar si está pendiente) | admin |
+| contact_messages | staff | público | staff | admin |
+| testimonials | público (`approved`), propios y staff | staff | staff | staff |
+| posts | público (`published`) / staff | staff | staff | staff |
+| storage `dish-images` | público | staff | staff | staff |
 
 ## Pruebas realizadas
 - **anon:** lee `dishes`; `reservations` devuelve 0 filas; insertar en `categories` falla por RLS.
@@ -60,3 +64,8 @@ Las funciones son `security definer` con `search_path` vacío, para que las pol�
 | `DELETE /api/admin/testimonios/:id` | Elimina (204) |
 
 - Consulta pública para la home: `getPublishedTestimonials()` en `lib/queries/testimonials.ts`.
+
+## Rol staff en el panel (SAB-63)
+- Staff entra a `/admin` y usa Platos, Categorías, Ofertas, Reservas, Mensajes, Blog y Testimonios.
+- Usuarios y roles siguen siendo solo de admin: la sección no aparece en el menú de staff y, si la abre a mano, vuelve al Resumen.
+- En el código, el panel usa `requireStaff()` de `lib/supabase/server.ts`; `/admin/usuarios` sigue con `requireAdmin()`.

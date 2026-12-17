@@ -20,13 +20,13 @@ export function esEstado(v: unknown): v is EstadoMensaje {
   return typeof v === "string" && (ESTADOS as readonly string[]).includes(v);
 }
 
-/** 401 sin sesión, 403 si no es admin. RLS lo vuelve a exigir en la base. */
+/** 401 sin sesión, 403 si no es staff ni admin. RLS lo vuelve a exigir en la base. */
 export async function verificarAdmin(): Promise<{ ok: true } | { ok: false; status: 401 | 403; error: string }> {
   const user = await getSessionUser();
   if (!user) return { ok: false, status: 401, error: "Inicia sesión como administrador." };
   const perfil = await getProfile();
-  if (perfil?.role !== "admin") {
-    return { ok: false, status: 403, error: "Solo un administrador puede gestionar los mensajes." };
+  if (perfil?.role !== "admin" && perfil?.role !== "staff") {
+    return { ok: false, status: 403, error: "Solo el personal del restaurante puede gestionar los mensajes." };
   }
   return { ok: true };
 }

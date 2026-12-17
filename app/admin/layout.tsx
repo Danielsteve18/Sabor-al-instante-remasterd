@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { AdminShell } from "@/components/admin/admin-shell";
 import { LogoutButton } from "@/components/forms/logout-button";
-import { createClient, requireAdmin } from "@/lib/supabase/server";
+import { createClient, requireStaff } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Administración · Sabor al Instante",
@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 export default async function AdminLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
-  // Sin sesión → /login. Con sesión pero sin rol admin → inicio.
-  const profile = await requireAdmin("/admin");
+  // Sin sesión → /login. Con sesión pero sin rol staff o admin → inicio.
+  const profile = await requireStaff("/admin");
 
   // Conteos para badges del nav — fallo silencioso, no bloquea el render.
   let reservasPendientes = 0;
@@ -39,7 +39,8 @@ export default async function AdminLayout({
 
   return (
     <AdminShell
-      userName={profile.full_name || "Administrador"}
+      userName={profile.full_name || (profile.role === "admin" ? "Administrador" : "Staff")}
+      role={profile.role}
       badges={{ reservasPendientes, mensajesNuevos }}
       logout={
         <LogoutButton className="w-full rounded-md border border-sidebar-border px-3 py-2 text-sm font-semibold text-sidebar-foreground hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring" />

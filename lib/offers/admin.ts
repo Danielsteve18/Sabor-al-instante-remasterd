@@ -10,12 +10,12 @@ type Campo = "dish_id" | "offer_date" | "offer_price" | "note" | "active";
 export type Errores = Partial<Record<Campo, string>>;
 type Respuesta<T> = { ok: true; data: T } | { ok: false; status: number; error?: string; fieldErrors?: Errores };
 
-/** 401 sin sesión, 403 si no es admin. RLS (daily_offers_admin) lo vuelve a exigir. */
+/** 401 sin sesión, 403 si no es staff ni admin. RLS (daily_offers_admin) lo vuelve a exigir. */
 export async function exigirAdmin(): Promise<{ ok: true } | { ok: false; status: 401 | 403; error: string }> {
   const user = await getSessionUser();
   if (!user) return { ok: false, status: 401, error: "Inicia sesión como administrador." };
   const perfil = await getProfile();
-  if (perfil?.role !== "admin") return { ok: false, status: 403, error: "Solo un administrador puede gestionar ofertas." };
+  if (perfil?.role !== "admin" && perfil?.role !== "staff") return { ok: false, status: 403, error: "Solo el personal del restaurante puede gestionar ofertas." };
   return { ok: true };
 }
 

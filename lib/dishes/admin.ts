@@ -23,12 +23,12 @@ export type PlatoFormState = {
 
 const COLUMNAS = "id, category_id, name, description, price, image_url, available, categories(name)";
 
-/** Solo admin. Las páginas y cada Server Action lo comprueban; RLS lo vuelve a exigir. */
+/** Solo staff o admin. Las páginas y cada Server Action lo comprueban; RLS lo vuelve a exigir. */
 export async function esAdmin(): Promise<boolean> {
   const user = await getSessionUser();
   if (!user) return false;
   const perfil = await getProfile();
-  return perfil?.role === "admin";
+  return perfil?.role === "admin" || perfil?.role === "staff";
 }
 
 export async function listarPlatos(): Promise<Plato[]> {

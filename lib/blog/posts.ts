@@ -21,12 +21,12 @@ const COLUMNAS_LISTA = "id, title, slug, excerpt, cover_image_url, published_at"
 type Campo = "title" | "slug" | "excerpt" | "content" | "cover_image_url" | "published";
 export type Errores = Partial<Record<Campo, string>>;
 
-/** 401 sin sesión, 403 si no es admin. RLS (posts_admin) lo vuelve a exigir. */
+/** 401 sin sesión, 403 si no es staff ni admin. RLS (posts_admin) lo vuelve a exigir. */
 export async function exigirAdmin(): Promise<{ ok: true; userId: string } | { ok: false; status: 401 | 403; error: string }> {
   const user = await getSessionUser();
   if (!user) return { ok: false, status: 401, error: "Inicia sesión como administrador." };
   const perfil = await getProfile();
-  if (perfil?.role !== "admin") return { ok: false, status: 403, error: "Solo un administrador puede gestionar el blog." };
+  if (perfil?.role !== "admin" && perfil?.role !== "staff") return { ok: false, status: 403, error: "Solo el personal del restaurante puede gestionar el blog." };
   return { ok: true, userId: user.id };
 }
 

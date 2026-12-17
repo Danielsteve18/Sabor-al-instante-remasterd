@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { ContactoForm } from "@/components/forms/contacto-form";
+import { resumenHorario } from "@/lib/reservas";
+import { RESTAURANTE } from "@/lib/restaurante";
+import { createClient } from "@/lib/supabase/server";
+import type { ScheduleDay } from "@/types/database";
 
 export const metadata: Metadata = {
   title: "Contacto",
@@ -7,7 +11,16 @@ export const metadata: Metadata = {
     "Contáctanos en Sabor al Instante. Resuelve tus dudas o envíanos tus comentarios.",
 };
 
-export default function ContactoPage() {
+export default async function ContactoPage() {
+  // Mismo horario y mismos datos que /reservar: el horario sale de la tabla `schedule`.
+  const supabase = await createClient();
+  const { data: horarios, error } = await supabase
+    .from("schedule")
+    .select("id, day_of_week, open_time, close_time, closed")
+    .order("day_of_week");
+  if (error) console.error("Error leyendo schedule:", error.message);
+  const lineasHorario = resumenHorario((horarios ?? []) as ScheduleDay[]);
+
   return (
     <main className="min-h-screen bg-[var(--dark-color-divider)]">
       <section className="px-[15px] pb-10 pt-16 md:pb-16 md:pt-24">
@@ -50,19 +63,23 @@ export default function ContactoPage() {
             <ul className="space-y-5 text-sm text-[var(--text-color)]">
               <li>
                 <p className="font-bold uppercase tracking-[0.5px] text-[var(--color-light)]">Ubicación</p>
-                <p className="mt-1 leading-relaxed">Calle Principal 123<br />Ciudad, País</p>
+                <p className="mt-1 leading-relaxed">{RESTAURANTE.direccionLinea1}<br />{RESTAURANTE.direccionLinea2}</p>
               </li>
               <li>
                 <p className="font-bold uppercase tracking-[0.5px] text-[var(--color-light)]">Teléfono</p>
-                <p className="mt-1"><a href="tel:+573000000000" className="transition-colors hover:text-[var(--brand-olive)]">+57 300 000 0000</a></p>
+                <p className="mt-1"><a href={RESTAURANTE.telefonoHref} className="transition-colors hover:text-[var(--brand-olive)]">{RESTAURANTE.telefono}</a></p>
               </li>
               <li>
                 <p className="font-bold uppercase tracking-[0.5px] text-[var(--color-light)]">Correo electrónico</p>
-                <p className="mt-1 break-words"><a href="mailto:contacto@saboralinstante.com" className="transition-colors hover:text-[var(--brand-olive)]">contacto@saboralinstante.com</a></p>
+                <p className="mt-1 break-words"><a href={`mailto:${RESTAURANTE.correo}`} className="transition-colors hover:text-[var(--brand-olive)]">{RESTAURANTE.correo}</a></p>
               </li>
               <li>
                 <p className="font-bold uppercase tracking-[0.5px] text-[var(--color-light)]">Horario de atención</p>
-                <p className="mt-1 leading-relaxed">Lunes a Viernes: 8:00 AM - 8:00 PM<br />Sábados y Domingos: 9:00 AM - 6:00 PM</p>
+                <div className="mt-1 space-y-0.5 leading-relaxed">
+                  {lineasHorario.map((linea) => (
+                    <p key={linea}>{linea}</p>
+                  ))}
+                </div>
               </li>
             </ul>
             <div className="mt-auto rounded-xl bg-[var(--dark-color-divider)] p-4 text-sm leading-relaxed text-[var(--text-color)]">

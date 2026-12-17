@@ -26,7 +26,8 @@ export function ContactoForm() {
       const res = await fetch("/api/contacto", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...datos, enviado_en: mostradoEn.current }),
+        // El tiempo de llenado se mide aquí, con el mismo reloj al inicio y al final.
+        body: JSON.stringify({ ...datos, tiempo_llenado: Date.now() - mostradoEn.current }),
       });
       const json = await res.json();
       setEstado(json.ok ? { tipo: "ok", mensaje: json.mensaje } : { tipo: "error", error: json.error, fieldErrors: json.fieldErrors ?? {} });

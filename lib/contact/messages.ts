@@ -20,7 +20,7 @@ export type ContactoCrudo = {
   correo?: unknown;
   mensaje?: unknown;
   sitio_web?: unknown; // trampa (honeypot): una persona no lo ve ni lo llena
-  enviado_en?: unknown; // milisegundos en que se mostró el formulario
+  tiempo_llenado?: unknown; // milisegundos entre mostrar el formulario y enviarlo (medidos en el navegador)
 };
 
 export type ResultadoContacto =
@@ -29,11 +29,16 @@ export type ResultadoContacto =
 
 const texto = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
-/** Protección básica contra spam: campo trampa y tiempo mínimo de llenado. */
+/**
+ * Protección básica contra spam: campo trampa y tiempo mínimo de llenado.
+ * El tiempo lo mide el navegador (inicio y fin con el mismo reloj). Antes se comparaba la hora
+ * del servidor con la del navegador, y si el reloj del visitante iba adelantado unos segundos
+ * su mensaje se descartaba como spam aunque lo hubiera escrito una persona.
+ */
 export function pareceSpam(crudo: ContactoCrudo): boolean {
   if (texto(crudo.sitio_web)) return true;
-  const mostrado = Number(crudo.enviado_en);
-  if (Number.isFinite(mostrado) && mostrado > 0 && Date.now() - mostrado < LIMITES.segundosMinimos * 1000) {
+  const llenado = Number(crudo.tiempo_llenado);
+  if (Number.isFinite(llenado) && llenado >= 0 && llenado < LIMITES.segundosMinimos * 1000) {
     return true;
   }
   return false;

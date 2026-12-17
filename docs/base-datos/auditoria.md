@@ -88,3 +88,17 @@ No se agregaron indices nuevos: no hay evidencia de consulta critica sin soporte
 - `docs/base-datos/auditoria.md` (este informe)
 - `docs/README.md` (enlace al informe)
 
+
+## 7) Prueba integral del 16 de diciembre de 2026
+
+Se probó el sitio desplegado de punta a punta (reserva de invitado → panel de administrador → confirmar) y se revisó la base de producción. Hallazgos y correcciones:
+
+| # | Hallazgo | Corrección |
+|---|---|---|
+| 1 | La migración `0012_auditoria_rls.sql` nunca se aplicó en producción: los visitantes sin sesión no podían guardar mensajes de contacto (RLS) y la vista `reservation_slot_usage` seguía con `security_invoker = false` (aviso crítico del linter). | Aplicada en Supabase el 16 dic 2026. |
+| 2 | En producción quedaban políticas antiguas creadas a mano (`*_admin_total`, `*_lectura_publica`, `perfil_*`, `reservas_*`...) que se sumaban a las de 0002: dejaban ver categorías desactivadas, permitían insertar reservas de invitado directo por la API pública y duplicaban el trabajo de RLS. | Nueva migración `0013_limpieza_politicas.sql` (aplicada). También quita a `anon`/`authenticated` el permiso de ejecutar `handle_new_user()`. |
+| 3 | El filtro anti-spam de `/contacto` comparaba la hora del servidor con la del navegador: si el reloj del visitante iba adelantado, el mensaje se descartaba en silencio aunque se le mostrara "¡Gracias!". | El navegador envía `tiempo_llenado` (ms medidos con su propio reloj) y el servidor solo valida ese valor. |
+| 4 | No había pantalla para gestionar ofertas (solo la API). Las ofertas sembradas llegaban al 15 dic y la home mostraba "Hoy no hay ofertas". | Nueva página `/admin/ofertas` (programar, activar/desactivar, eliminar) y enlace en el menú del panel. Se programaron ofertas del 16 dic 2026 al 15 ene 2027. |
+| 5 | `/contacto` mostraba dirección, teléfono y horario distintos a `/reservar`. | Datos de contacto en `lib/restaurante.ts` y horario leído de la tabla `schedule` en ambas páginas. |
+
+Avisos del linter que quedan y son intencionales: `is_admin()`, `is_staff()` y `my_role()` deben poder ejecutarse porque las usan las políticas RLS; `reservation_availability()` es la interfaz pública de cupos; `set_user_role()` valida `is_admin()` adentro. La protección de contraseñas filtradas (HaveIBeenPwned) se activa en el panel de Supabase (Authentication → configuración de contraseñas).

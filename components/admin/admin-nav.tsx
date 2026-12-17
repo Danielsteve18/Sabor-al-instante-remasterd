@@ -36,6 +36,13 @@ export const ImageIcon = () => (
   </Icon>
 );
 
+export const TagIcon = () => (
+  <Icon>
+    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+    <line x1="7" y1="7" x2="7.01" y2="7" />
+  </Icon>
+);
+
 export const CalendarIcon = () => (
   <Icon>
     <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
@@ -104,6 +111,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { label: "Resumen", href: "/admin", icon: <DashboardIcon />, group: "Resumen" },
   { label: "Platos", href: "/admin/platos", icon: <ImageIcon />, group: "Catálogo" },
   { label: "Categorías", href: "/admin/categorias", icon: <DashboardIcon />, group: "Catálogo" },
+  { label: "Ofertas", href: "/admin/ofertas", icon: <TagIcon />, group: "Catálogo" },
   { label: "Reservas", href: "/admin/reservas", icon: <CalendarIcon />, group: "Operación", badge: "reservasPendientes" },
   { label: "Mensajes", href: "/admin/mensajes", icon: <MailIcon />, group: "Operación", badge: "mensajesNuevos" },
   { label: "Blog", href: "/admin/posts", icon: <MessageIcon />, group: "Contenido" },

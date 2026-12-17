@@ -1,5 +1,6 @@
 import type { ScheduleDay } from "@/types/database";
 import { resumenHorario } from "@/lib/reservas";
+import { RESTAURANTE } from "@/lib/restaurante";
 
 const recomendaciones = [
   "Reserva mínimo con 2 horas de anticipación.",
@@ -20,11 +21,14 @@ export function ReservaInfo( { horarios }: { horarios?: ScheduleDay[] } ) {
 
       <h3 className="mb-2 mt-6 text-lg font-bold text-brand-olive">Contacto</h3>
       <p>
-        <strong className="text-brand-white">Tel:</strong> +57 300 123 4567
+        <strong className="text-brand-white">Tel:</strong>{" "}
+        <a href={RESTAURANTE.telefonoHref} className="hover:text-brand-olive">
+          {RESTAURANTE.telefono}
+        </a>
       </p>
       <p className="mt-1">
-        <strong className="text-brand-white">Dirección:</strong> Viva Centro
-        Comercial, Calle 2N #66-86 Km 11, Buenaventura, Valle del Cauca
+        <strong className="text-brand-white">Dirección:</strong> {RESTAURANTE.direccionLinea1},{" "}
+        {RESTAURANTE.direccionLinea2}
       </p>
 
       <h3 className="mb-2 mt-6 text-lg font-bold text-brand-olive">Recomendaciones</h3>

@@ -3,7 +3,7 @@ import { guardarMensajeContacto, type ContactoCrudo } from "@/lib/contact/messag
 
 /**
  * POST /api/contacto  (JSON o formulario)
- * Campos: nombre, correo, mensaje (+ sitio_web y enviado_en, anti-spam).
+ * Campos: nombre, correo, mensaje (+ sitio_web y tiempo_llenado, anti-spam).
  * 201 → { ok: true, mensaje } · 422 → { ok: false, error?, fieldErrors } · 400 → cuerpo inválido
  */
 export async function POST(request: Request) {
